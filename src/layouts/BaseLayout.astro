@@ -82,6 +82,13 @@ const OG_IMAGE_HEIGHT = '630';
         crossorigin="anonymous"
       />
     )}
+    {/* 開発中だけ、links:update で情報を取得していない埋め込みを目立たせる（src/lib/embed.ts の plainLink） */}
+    {import.meta.env.DEV && (
+      <style is:inline>
+        [data-links-missing] { outline: 2px dashed #dc2626; outline-offset: 2px; }
+        [data-links-missing]::after { content: '（npm run links:update が必要）'; margin-left: 0.5em; font-size: 0.8em; color: #dc2626; }
+      </style>
+    )}
     <slot name="head" />
   </head>
   <body class={`flex flex-col bg-[#fafafa] relative ${fullHeight ? 'h-screen overflow-hidden' : 'min-h-screen'}`}>

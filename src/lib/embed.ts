@@ -200,8 +200,14 @@ function tweetNode(id: string, { url, author, handle, text: body, date }: Tweet)
   ]);
 }
 
+// 情報を取得していない URL の代わりのリンク。data-links-missing を目印に、開発中だけ目立たせる（BaseLayout.astro）
 function plainLink(url: string, label: string): Paragraph {
-  return { type: 'paragraph', children: [{ type: 'link', url, children: [{ type: 'text', value: label }] }] };
+  return {
+    type: 'paragraph',
+    children: [
+      { type: 'link', url, data: { hProperties: { dataLinksMissing: '' } }, children: [{ type: 'text', value: label }] },
+    ],
+  };
 }
 
 export function remarkEmbed({ site }: { site: string }) {

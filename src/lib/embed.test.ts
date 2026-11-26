@@ -105,13 +105,15 @@ test('サイト内の画像はそのまま画像にしておく', () => {
   assert.deepEqual(tree, before);
 });
 
-test('カード情報が無いページは、壊れた画像ではなく説明文のリンクにする', () => {
+test('カード情報が無いページは、壊れた画像ではなく説明文のリンクにして、取得漏れの目印を付ける', () => {
   const url = 'https://example.com/no-card-yet';
   const tree = treeWith(image(url, '参考ページ'));
   transform(tree);
   assert.deepEqual(tree.children[0], {
     type: 'paragraph',
-    children: [{ type: 'link', url, children: [{ type: 'text', value: '参考ページ' }] }],
+    children: [
+      { type: 'link', url, data: { hProperties: { dataLinksMissing: '' } }, children: [{ type: 'text', value: '参考ページ' }] },
+    ],
   });
 });
 

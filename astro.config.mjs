@@ -12,7 +12,8 @@ const site = 'https://nasu.uk';
 
 export default defineConfig({
   site,
-  integrations: [sitemap()],
+  // ひみつの部屋（404 の「それとも...」から入る）は、サイトマップに載せない
+  integrations: [sitemap({ filter: (page) => !page.includes('/secret-room') })],
   vite: {
     plugins: [tailwindcss()],
   },

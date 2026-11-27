@@ -1,0 +1,163 @@
+---
+// 401 Unauthorized：ログイン画面。パスワードは毎回「既に nasu さんが使っている」と断られ、3回目であきらめて通してくれる。
+// 前回通ったときと同じパスワードなら「前回のあなた」が使っている。
+// 比べるために残すのは SHA-256 のハッシュだけで、入力そのものは保存も送信もしない。
+---
+
+<form class="login" data-login autocomplete="off" novalidate>
+  <label class="field">
+    <span>ユーザー名</span>
+    <input name="user" type="text" value="guest" autocomplete="off" spellcheck="false" />
+  </label>
+  <label class="field">
+    <span>パスワード</span>
+    <input name="password" type="password" autocomplete="off" data-password />
+  </label>
+  <button type="submit" class="submit">ログイン</button>
+  <p class="message" role="status" data-message></p>
+</form>
+
+<div class="welcome" data-welcome hidden>
+  <p class="welcome-status">認証しました（あきらめました）</p>
+  <p>ようこそ。ログインしても、できることは特にありません。</p>
+</div>
+
+<script>
+  import { ENTER_EVENT, loginResult } from '../../lib/secretRoom';
+
+  const HASH_KEY = 'secret-room:401';
+
+  const form = document.querySelector<HTMLFormElement>('[data-login]');
+  const password = document.querySelector<HTMLInputElement>('[data-password]');
+  const message = document.querySelector<HTMLElement>('[data-message]');
+  const welcome = document.querySelector<HTMLElement>('[data-welcome]');
+
+  let attempt = 0;
+
+  async function sha256Hex(text: string): Promise<string> {
+    const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
+    return [...new Uint8Array(digest)].map((byte) => byte.toString(16).padStart(2, '0')).join('');
+  }
+
+  // 前回のハッシュは「前回のあなた」の一言のためだけに使う。保存できない環境では、その一言が出ないだけ
+  function previousHash(): string | null {
+    try {
+      return localStorage.getItem(HASH_KEY);
+    } catch {
+      return null;
+    }
+  }
+
+  function rememberHash(hash: string) {
+    try {
+      localStorage.setItem(HASH_KEY, hash);
+    } catch {
+      // 上のコメントのとおり、保存できなくても続ける
+    }
+  }
+
+  function say(text: string) {
+    if (message) message.textContent = text;
+  }
+
+  function reset() {
+    attempt = 0;
+    form?.reset();
+    say('');
+    if (form) form.hidden = false;
+    if (welcome) welcome.hidden = true;
+  }
+
+  form?.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    if (!password) return;
+    const value = password.value;
+    password.value = '';
+    if (value === '') {
+      say('パスワードを入力してください。');
+      return;
+    }
+
+    attempt += 1;
+    const hash = await sha256Hex(value);
+    const result = loginResult(attempt, hash, previousHash());
+    if (result === 'taken') {
+      say('そのパスワードは既に nasu さんが使っています。別のパスワードを入力してください。');
+      password.focus();
+    } else if (result === 'previous') {
+      say('そのパスワードは、前回のあなたが使っています。');
+      password.focus();
+    } else {
+      rememberHash(hash);
+      if (form) form.hidden = true;
+      if (welcome) welcome.hidden = false;
+    }
+  });
+
+  document.addEventListener(ENTER_EVENT, (event) => {
+    if ((event as CustomEvent<string>).detail === '401') reset();
+  });
+</script>
+
+<style>
+  .login,
+  .welcome {
+    display: flex;
+    flex-direction: column;
+    gap: 0.9rem;
+    width: 100%;
+    max-width: 20rem;
+    padding: 1.5rem;
+    border: 1px solid var(--color-purple-100);
+    border-radius: 0.75rem;
+    background: #fff;
+  }
+  .login[hidden],
+  .welcome[hidden] {
+    display: none;
+  }
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+    font-size: 0.8rem;
+    color: var(--color-gray-500);
+  }
+  .field input {
+    padding: 0.45rem 0.6rem;
+    border: 1px solid var(--color-gray-300);
+    border-radius: 0.375rem;
+    font-size: 0.95rem;
+    color: var(--color-gray-800);
+  }
+  .field input:focus {
+    outline: 2px solid var(--color-purple-300);
+    outline-offset: 0;
+  }
+  .submit {
+    padding: 0.5rem;
+    border-radius: 0.375rem;
+    background: var(--color-purple-600);
+    font-weight: 600;
+    color: #fff;
+    cursor: pointer;
+  }
+  .submit:hover {
+    background: var(--color-purple-700);
+  }
+  .message {
+    min-height: 1.5em;
+    font-size: 0.85rem;
+    line-height: 1.6;
+    color: var(--color-red-600);
+  }
+  .welcome {
+    text-align: center;
+    font-size: 0.9rem;
+    color: var(--color-gray-600);
+  }
+  .welcome-status {
+    font-weight: 700;
+    color: var(--color-emerald-600);
+  }
+</style>

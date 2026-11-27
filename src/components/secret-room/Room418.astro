@@ -1,0 +1,145 @@
+---
+// 418 I'm a teapot：コーヒーを頼むと断られ、紅茶を頼むと「今週の一杯」としておすすめが1つ出てくる。
+// おすすめは src/data/recommendations.json に書く。どれを出すかはブラウザで週の番号から選ぶので、再ビルドは要らない。
+import recommendationsJson from '../../data/recommendations.json';
+import { parseRecommendations } from '../../lib/secretRoom';
+
+const recommendations = parseRecommendations(recommendationsJson);
+---
+
+<div class="teapot">
+  <p class="teapot-icon" aria-hidden="true">🫖</p>
+  <p class="teapot-say">ご注文をどうぞ。</p>
+  <div class="menu">
+    <button type="button" class="order" data-order="coffee">コーヒー</button>
+    <button type="button" class="order" data-order="tea">紅茶</button>
+  </div>
+  <p class="reply" role="status" data-reply></p>
+
+  <div class="cup" data-cup hidden>
+    <p class="cup-label">今週の一杯</p>
+    {
+      recommendations.map((item, index) => (
+        <article class="cup-item" data-pick={index} hidden>
+          <h2 class="cup-name">
+            {item.url ? (
+              <a href={item.url} target="_blank" rel="noopener noreferrer">
+                {item.name}
+              </a>
+            ) : (
+              item.name
+            )}
+          </h2>
+          <p class="cup-comment">{item.comment}</p>
+        </article>
+      ))
+    }
+  </div>
+</div>
+
+<script>
+  import { ENTER_EVENT, pickIndexOfWeek } from '../../lib/secretRoom';
+
+  const reply = document.querySelector<HTMLElement>('[data-reply]');
+  const cup = document.querySelector<HTMLElement>('[data-cup]');
+  const items = [...document.querySelectorAll<HTMLElement>('[data-pick]')];
+
+  function serve(order: string | undefined) {
+    if (!reply || !cup) return;
+    if (order === 'coffee') {
+      reply.textContent = "418 I'm a teapot：私はティーポットなので、コーヒーは淹れられません。";
+      cup.hidden = true;
+      return;
+    }
+    const picked = pickIndexOfWeek(items.length, new Date());
+    items.forEach((item, index) => (item.hidden = index !== picked));
+    reply.textContent = 'どうぞ。';
+    cup.hidden = false;
+  }
+
+  document.querySelectorAll<HTMLElement>('[data-order]').forEach((button) => {
+    button.addEventListener('click', () => serve(button.dataset.order));
+  });
+
+  document.addEventListener(ENTER_EVENT, (event) => {
+    if ((event as CustomEvent<string>).detail !== '418' || !reply || !cup) return;
+    reply.textContent = '';
+    cup.hidden = true;
+  });
+</script>
+
+<style>
+  .teapot {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1rem;
+    width: 100%;
+    text-align: center;
+  }
+  .teapot-icon {
+    font-size: 3.5rem;
+    line-height: 1;
+  }
+  .teapot-say {
+    color: var(--color-gray-600);
+  }
+  .menu {
+    display: flex;
+    gap: 0.75rem;
+  }
+  .order {
+    padding: 0.45rem 1.25rem;
+    border: 1px solid var(--color-purple-200);
+    border-radius: 9999px;
+    background: #fff;
+    font-weight: 600;
+    color: var(--color-purple-700);
+    cursor: pointer;
+    transition: background-color 0.15s;
+  }
+  .order:hover {
+    background: var(--color-purple-50);
+  }
+  .reply {
+    min-height: 1.5em;
+    font-size: 0.9rem;
+    color: var(--color-gray-700);
+  }
+  .cup {
+    width: 100%;
+    padding: 1rem 1.25rem;
+    border: 1px solid var(--color-amber-200);
+    border-radius: 0.75rem;
+    background: #fff;
+    text-align: left;
+  }
+  .cup[hidden],
+  .cup-item[hidden] {
+    display: none;
+  }
+  .cup-label {
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: var(--color-amber-600);
+  }
+  .cup-name {
+    margin-top: 0.25rem;
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: var(--color-gray-800);
+  }
+  .cup-name a {
+    color: var(--color-purple-700);
+  }
+  .cup-name a:hover {
+    text-decoration: underline;
+  }
+  .cup-comment {
+    margin-top: 0.4rem;
+    font-size: 0.85rem;
+    line-height: 1.7;
+    color: var(--color-gray-600);
+  }
+</style>

@@ -1,0 +1,115 @@
+---
+// 508 Loop Detected：閉じた 508 の扉が1枚だけ立つ部屋。くぐると同じ部屋に着く。
+// くぐり続けて MAX_DEPTH を超えると、ループを検出したと言われて廊下に戻される。
+import DoorFace from './DoorFace.astro';
+---
+
+<div class="loop">
+  <button type="button" class="loop-door" data-loop-door aria-label="508 Loop Detected の扉">
+    <DoorFace plate="508" />
+  </button>
+  <!-- エラーは最初から場所を取っておき、出たときに扉がずれないようにする -->
+  <p class="overflow" role="alert" data-overflow></p>
+</div>
+
+<script>
+  import { ENTER_EVENT, EXIT_EVENT, MAX_DEPTH } from '../../lib/secretRoom';
+
+  const LEAF_MS = 450;
+  const PASS_MS = 450;
+  const ARRIVE_MS = 350;
+  // ループを検出したと読ませてから廊下に戻す
+  const FALL_DELAY_MS = 1600;
+  const LOOP_MESSAGE = '508 Loop Detected. ループを検出しました。';
+
+  const door = document.querySelector<HTMLElement>('[data-loop-door]');
+  const leaf = door?.querySelector<HTMLElement>('.door-leaf');
+  const overflow = document.querySelector<HTMLElement>('[data-overflow]');
+
+  let depth = 0;
+  let busy = false;
+  let fallTimer: ReturnType<typeof setTimeout> | undefined;
+
+  const prefersReducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /** 扉を開けてくぐり、同じ部屋（閉じた扉の前）に戻ってくる */
+  async function passThrough() {
+    if (!door || !leaf || prefersReducedMotion()) return;
+    // 拡大した扉で部屋にスクロールバーが出て中身が左にずれないよう、くぐる間だけ部屋をスクロールさせない
+    const room = door.closest<HTMLElement>('[data-room]');
+    if (room) room.style.overflow = 'clip';
+    try {
+      await leaf.animate([{ transform: 'rotateY(0deg)' }, { transform: 'rotateY(-105deg)' }], {
+        duration: LEAF_MS,
+        easing: 'ease-in-out',
+        fill: 'forwards',
+      }).finished;
+      await door.animate([{ transform: 'scale(1)', opacity: 1 }, { transform: 'scale(4)', opacity: 0 }], {
+        duration: PASS_MS,
+        easing: 'ease-in',
+        fill: 'forwards',
+      }).finished;
+      // 着いた先も同じ部屋。扉は閉じた状態で現れる
+      leaf.getAnimations().forEach((animation) => animation.cancel());
+      door.getAnimations().forEach((animation) => animation.cancel());
+      await door.animate([{ opacity: 0 }, { opacity: 1 }], { duration: ARRIVE_MS, easing: 'ease-out' }).finished;
+    } finally {
+      if (room) room.style.overflow = '';
+    }
+  }
+
+  door?.addEventListener('click', async () => {
+    if (busy) return;
+    busy = true;
+    await passThrough();
+    depth += 1;
+    if (depth > MAX_DEPTH) {
+      if (overflow) overflow.textContent = LOOP_MESSAGE;
+      fallTimer = setTimeout(() => document.dispatchEvent(new CustomEvent(EXIT_EVENT)), FALL_DELAY_MS);
+      return;
+    }
+    busy = false;
+  });
+
+  document.addEventListener(ENTER_EVENT, (event) => {
+    if ((event as CustomEvent<string>).detail !== '508') return;
+    clearTimeout(fallTimer);
+    depth = 0;
+    busy = false;
+    if (overflow) overflow.textContent = '';
+  });
+</script>
+
+<style>
+  .loop {
+    --door-width: 6rem;
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1rem;
+  }
+  .loop-door {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.6rem;
+    cursor: pointer;
+  }
+  .loop-door:hover {
+    --door-leaf: #fff;
+  }
+  .loop-door:focus-visible {
+    outline: none;
+  }
+  .loop-door:focus-visible :global(.door-way) {
+    outline: 2px solid var(--color-purple-400);
+    outline-offset: 4px;
+  }
+  .overflow {
+    min-height: 1.5em;
+    font-size: 0.85rem;
+    text-align: center;
+    color: var(--color-red-600);
+  }
+</style>

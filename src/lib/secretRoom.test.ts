@@ -1,6 +1,17 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { parseOpened, roomFromHash, withOpened } from './secretRoom.ts';
+import {
+  FORBIDDEN_LOGGED_MESSAGE,
+  FORBIDDEN_MESSAGE,
+  forbiddenMessage,
+  loginResult,
+  parseOpened,
+  parseRecommendations,
+  pickIndexOfWeek,
+  roomFromHash,
+  weekIndex,
+  withOpened,
+} from './secretRoom.ts';
 
 test('URL の末尾が部屋の番号なら、その部屋を返す', () => {
   assert.equal(roomFromHash('#418'), '418');
@@ -25,4 +36,38 @@ test('開けた扉を加えても、元の一覧は変えず、重複もさせ�
   assert.deepEqual(withOpened(opened, '418'), ['204', '418']);
   assert.deepEqual(withOpened(opened, '204'), ['204']);
   assert.deepEqual(opened, ['204']);
+});
+
+test('403 は2回目までは権限が無いと怒り、3回目からは記録されたと言う', () => {
+  assert.deepEqual([1, 2].map(forbiddenMessage), [FORBIDDEN_MESSAGE, FORBIDDEN_MESSAGE]);
+  assert.deepEqual([3, 4, 100].map(forbiddenMessage), [FORBIDDEN_LOGGED_MESSAGE, FORBIDDEN_LOGGED_MESSAGE, FORBIDDEN_LOGGED_MESSAGE]);
+});
+
+test('401 は2回目までは先客がいて、3回目であきらめて通す', () => {
+  assert.equal(loginResult(1, 'abc', null), 'taken');
+  assert.equal(loginResult(2, 'abc', 'def'), 'taken');
+  assert.equal(loginResult(3, 'abc', null), 'accepted');
+});
+
+test('401 は前回通ったときと同じパスワードなら「前回のあなた」になる（3回目は通す）', () => {
+  assert.equal(loginResult(1, 'abc', 'abc'), 'previous');
+  assert.equal(loginResult(3, 'abc', 'abc'), 'accepted');
+});
+
+test('今週の一杯は、日本時間の月曜0時に切り替わる', () => {
+  const sundayNight = new Date('2026-11-29T23:59:00+09:00');
+  const mondayMorning = new Date('2026-11-30T00:00:00+09:00');
+  const nextSunday = new Date('2026-12-06T23:59:00+09:00');
+  assert.equal(weekIndex(mondayMorning), weekIndex(sundayNight) + 1);
+  assert.equal(weekIndex(nextSunday), weekIndex(mondayMorning));
+  assert.equal(pickIndexOfWeek(3, mondayMorning), (pickIndexOfWeek(3, sundayNight) + 1) % 3);
+  assert.equal(pickIndexOfWeek(0, mondayMorning), -1);
+});
+
+test('おすすめの一覧は形を確かめ、違えばエラーにする', () => {
+  const ok = [{ name: '本', comment: 'よい' }, { name: 'ツール', comment: '便利', url: 'https://example.com' }];
+  assert.deepEqual(parseRecommendations(ok), ok);
+  for (const bad of [[], {}, [{ name: '', comment: 'x' }], [{ name: 'x' }], [{ name: 'x', comment: 'y', url: 'javascript:alert(1)' }]]) {
+    assert.throws(() => parseRecommendations(bad), /recommendations\.json/, JSON.stringify(bad));
+  }
 });

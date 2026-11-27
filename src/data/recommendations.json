@@ -1,0 +1,6 @@
+[
+  {
+    "name": "（ここにおすすめを書く）",
+    "comment": "src/data/recommendations.json に { name, comment, url } を書き足すと、日本時間の月曜0時に1件ずつ入れ替わります。url は無くても構いません。"
+  }
+]

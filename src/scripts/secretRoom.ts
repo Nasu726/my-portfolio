@@ -1,9 +1,20 @@
 // ひみつの部屋（src/pages/secret-room.astro）のブラウザ側の処理。
 // 扉を押すと、扉が開く → 戸口に寄る → 部屋が現れる、の順に演出してから部屋に入る。
 // 今いる部屋は URL の末尾（#418 など）で表し、ブラウザの「戻る」で廊下に戻れる。
-import { parseOpened, roomFromHash, withOpened, type RoomCode } from '../lib/secretRoom';
+import {
+  ENTER_EVENT,
+  EXIT_EVENT,
+  forbiddenMessage,
+  parseOpened,
+  roomFromHash,
+  withOpened,
+  type RoomCode,
+} from '../lib/secretRoom';
 
 const OPENED_KEY = 'secret-room:opened';
+const TOAST_MS = 2600;
+// 403 は怒るたびに揺れが大きくなる。この回数で頭打ち
+const SHAKE_STRENGTH_MAX = 3;
 const LEAF_CLOSED = 'rotateY(0deg)';
 const LEAF_OPEN = 'rotateY(-105deg)';
 const LEAF_MS = 450;
@@ -16,9 +27,12 @@ const ZOOM_OVERSHOOT = 1.15;
 const stage = document.querySelector<HTMLElement>('[data-stage]');
 const corridor = document.querySelector<HTMLElement>('[data-corridor]');
 const announcer = document.querySelector<HTMLElement>('[data-announce]');
+const toast = document.querySelector<HTMLElement>('[data-toast]');
 
 let current: RoomCode | null = null;
 let syncing = false;
+let forbiddenAttempts = 0;
+let toastTimer: ReturnType<typeof setTimeout> | undefined;
 
 const prefersReducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -36,6 +50,15 @@ function leafOf(door: HTMLElement) {
 
 function announce(message: string) {
   if (announcer) announcer.textContent = message;
+}
+
+/** 廊下の下のほうに、少しのあいだ一言を出す（読み上げもされる） */
+function showToast(message: string) {
+  if (!toast) return;
+  toast.textContent = message;
+  toast.classList.add('is-shown');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => toast.classList.remove('is-shown'), TOAST_MS);
 }
 
 // 開けた扉は、札を掛けるためだけに記録する。保存できない環境（プライベートモードなど）では札が残らないだけで、ほかの動きは変わらない
@@ -106,6 +129,8 @@ async function enterRoom(code: RoomCode, animate: boolean) {
   const door = doorOf(code);
   if (!room || !corridor) return;
 
+  // 部屋の仕掛けを最初の状態に戻してもらってから見せる
+  document.dispatchEvent(new CustomEvent(ENTER_EVENT, { detail: code }));
   room.hidden = false;
   if (animate && door && !prefersReducedMotion()) {
     // 寄り切る少し前から部屋を浮かび上がらせて、戸口の光と部屋をつなげる
@@ -116,6 +141,8 @@ async function enterRoom(code: RoomCode, animate: boolean) {
   resetAnimations(room);
   corridor.style.visibility = 'hidden';
   corridor.inert = true;
+  // 部屋ごとに背景を変えられるよう、入り終わってから今いる部屋を書いておく（204 は壁も消す）
+  if (stage) stage.dataset.current = code;
 
   current = code;
   markOpened(code);
@@ -129,6 +156,7 @@ async function leaveRoom(animate: boolean) {
   const door = doorOf(current);
   const leaf = door ? leafOf(door) : null;
 
+  if (stage) delete stage.dataset.current;
   // 入ったときの演出は寄ったまま止めてあるので、いったん外して、今の扉の位置から測り直す
   resetAnimations(corridor, leaf);
   corridor.style.visibility = '';
@@ -179,18 +207,25 @@ async function sync(animate: boolean) {
   }
 }
 
-function shake(door: HTMLElement) {
+function shake(door: HTMLElement, strength = 1) {
+  const px = 4 * strength;
   door.querySelector<HTMLElement>('.door-way')?.animate(
     [
       { transform: 'translateX(0)' },
-      { transform: 'translateX(-4px)' },
-      { transform: 'translateX(4px)' },
-      { transform: 'translateX(-3px)' },
-      { transform: 'translateX(3px)' },
+      { transform: `translateX(${-px}px)` },
+      { transform: `translateX(${px}px)` },
+      { transform: `translateX(${-px * 0.75}px)` },
+      { transform: `translateX(${px * 0.75}px)` },
       { transform: 'translateX(0)' },
     ],
     { duration: SHAKE_MS, easing: 'ease-in-out' },
   );
+}
+
+function scold(door: HTMLElement) {
+  forbiddenAttempts += 1;
+  shake(door, Math.min(forbiddenAttempts, SHAKE_STRENGTH_MAX));
+  showToast(`403 Forbidden：${forbiddenMessage(forbiddenAttempts)}`);
 }
 
 async function openExit(door: HTMLElement) {
@@ -204,6 +239,10 @@ function onDoorClick(door: HTMLElement) {
   if (kind === 'locked') {
     shake(door);
     announce('鍵が掛かっています');
+    return;
+  }
+  if (kind === 'forbidden') {
+    scold(door);
     return;
   }
   if (kind === 'exit') {
@@ -239,6 +278,7 @@ document.querySelectorAll<HTMLElement>('[data-back]').forEach((button) => {
 document.addEventListener('keydown', (event) => {
   if (event.key === 'Escape') backToCorridor();
 });
+document.addEventListener(EXIT_EVENT, backToCorridor);
 window.addEventListener('popstate', () => void sync(true));
 // 404 の扉から出たあと「戻る」で帰ってくると、寄ったままの画面が復元されるので、廊下を元に戻す
 window.addEventListener('pageshow', (event) => {

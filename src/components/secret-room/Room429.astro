@@ -1,0 +1,100 @@
+---
+// 429 Too Many Requests：箱が置いてあるだけの部屋。待っても開かず、押すと1回目でも「多すぎる」と断られる。
+---
+
+<div class="parcel">
+  <div class="box" aria-hidden="true" data-box>
+    <span class="box-lid"></span>
+    <span class="box-body"></span>
+    <span class="box-ribbon"></span>
+  </div>
+  <button type="button" class="open" data-open>箱を開ける</button>
+  <!-- 断りの一言は最初から場所を取っておき、出たときに箱やボタンがずれないようにする -->
+  <p class="refusal" role="status" data-refusal></p>
+</div>
+
+<script>
+  import { ENTER_EVENT } from '../../lib/secretRoom';
+
+  const SHAKE_MS = 300;
+  const REFUSAL = '429 Too Many Requests. リクエストが多すぎます。';
+
+  const box = document.querySelector<HTMLElement>('[data-box]');
+  const refusal = document.querySelector<HTMLElement>('[data-refusal]');
+
+  document.querySelector('[data-open]')?.addEventListener('click', () => {
+    if (!refusal) return;
+    // 同じ文でも読み上げ直されるよう、いったん空にしてから入れる
+    refusal.textContent = '';
+    refusal.textContent = REFUSAL;
+    box?.animate(
+      [{ transform: 'rotate(0)' }, { transform: 'rotate(-4deg)' }, { transform: 'rotate(4deg)' }, { transform: 'rotate(0)' }],
+      { duration: SHAKE_MS, easing: 'ease-in-out' },
+    );
+  });
+
+  document.addEventListener(ENTER_EVENT, (event) => {
+    if ((event as CustomEvent<string>).detail === '429' && refusal) refusal.textContent = '';
+  });
+</script>
+
+<style>
+  .parcel {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1.25rem;
+  }
+
+  /* 段ボール箱 */
+  .box {
+    position: relative;
+    width: 8rem;
+    height: 6.5rem;
+  }
+  .box-lid {
+    position: absolute;
+    left: -0.3rem;
+    right: -0.3rem;
+    top: 0;
+    height: 1.6rem;
+    border-radius: 0.25rem;
+    background: #d6a56c;
+  }
+  .box-body {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 1.4rem;
+    bottom: 0;
+    border-radius: 0 0 0.3rem 0.3rem;
+    background: #e3b57e;
+  }
+  .box-ribbon {
+    position: absolute;
+    left: 50%;
+    top: 0;
+    bottom: 0;
+    width: 1rem;
+    transform: translateX(-50%);
+    background: var(--color-purple-400);
+  }
+
+  .open {
+    padding: 0.5rem 1.5rem;
+    border-radius: 9999px;
+    background: var(--color-purple-600);
+    font-weight: 600;
+    color: #fff;
+    cursor: pointer;
+  }
+  .open:hover {
+    background: var(--color-purple-700);
+  }
+  .refusal {
+    min-height: 1.5em;
+    font-size: 0.85rem;
+    text-align: center;
+    color: var(--color-red-600);
+  }
+</style>

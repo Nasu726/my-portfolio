@@ -1,0 +1,62 @@
+---
+// 451 Unavailable For Legal Reasons：1行だけの黒塗りの文書。押すとめくれる。
+---
+
+<article class="report" data-report>
+  <button type="button" class="bar" data-bar aria-label="黒塗り（押すとめくれます）">BIG BROTHER IS WATCHING YOU</button>
+</article>
+
+<script>
+  import { ENTER_EVENT } from '../../lib/secretRoom';
+
+  const report = document.querySelector<HTMLElement>('[data-report]');
+  // めくった黒塗りは普通の文に置き換えるので、部屋に入り直したときのために最初の状態を取っておく
+  const original = report?.innerHTML ?? '';
+
+  report?.addEventListener('click', (event) => {
+    const bar = (event.target as HTMLElement).closest<HTMLElement>('[data-bar]');
+    if (!bar) return;
+    const text = document.createElement('span');
+    text.className = 'revealed';
+    text.textContent = bar.textContent?.trim() ?? '';
+    bar.replaceWith(text);
+  });
+
+  document.addEventListener(ENTER_EVENT, (event) => {
+    if ((event as CustomEvent<string>).detail === '451' && report) report.innerHTML = original;
+  });
+</script>
+
+<style>
+  .report {
+    display: flex;
+    justify-content: center;
+    width: 100%;
+    padding: 2.5rem 1.5rem;
+    border: 1px solid var(--color-gray-200);
+    border-radius: 0.5rem;
+    background: #fff;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+    font-family: var(--font-mono);
+    font-size: clamp(0.85rem, 3.5vw, 1.1rem);
+    font-weight: 700;
+    letter-spacing: 0.08em;
+  }
+  /* 黒塗り。文字は黒の上に黒で書いてあり、めくると普通の文になる */
+  .bar {
+    padding: 0 0.25rem;
+    border-radius: 0.1rem;
+    background: var(--color-gray-900);
+    color: var(--color-gray-900);
+    letter-spacing: inherit;
+    cursor: pointer;
+  }
+  .bar:focus-visible {
+    outline: 2px solid var(--color-purple-400);
+    outline-offset: 2px;
+  }
+  .report :global(.revealed) {
+    padding: 0 0.25rem;
+    color: var(--color-gray-800);
+  }
+</style>

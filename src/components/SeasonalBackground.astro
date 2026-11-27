@@ -132,7 +132,8 @@
 
     function frame(now: number) {
       if (!running) return;
-      const dt = Math.min((now - lastTime) / 1000, MAX_FRAME_DELTA_SEC);
+      // 最初のフレームの now は、初期化時の performance.now() より前のことがあるので、負にならないようにする
+      const dt = Math.min(Math.max((now - lastTime) / 1000, 0), MAX_FRAME_DELTA_SEC);
       lastTime = now;
 
       ctx!.clearRect(0, 0, width, height);

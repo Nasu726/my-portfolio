@@ -68,7 +68,8 @@ export function loginResult(attempt: number, hashHex: string, previousHash: stri
 }
 
 // ---- 418 I'm a teapot：今週の一杯 ----
-export type Recommendation = { name: string; comment: string; url?: string };
+/** kind は「本」「音楽」など。by は著者と出版社、アーティストなど */
+export type Recommendation = { kind: string; name: string; by: string; comment?: string; url?: string };
 
 const DAY_MS = 86_400_000;
 const JST_OFFSET_MS = 9 * 60 * 60 * 1000;
@@ -85,17 +86,22 @@ export function pickIndexOfWeek(count: number, date: Date): number {
   return count > 0 ? weekIndex(date) % count : -1;
 }
 
+const isFilledString = (value: unknown) => typeof value === 'string' && value !== '';
+
 function isRecommendation(value: unknown): value is Recommendation {
   if (typeof value !== 'object' || value === null) return false;
-  const { name, comment, url } = value as Record<string, unknown>;
+  const { kind, name, by, comment, url } = value as Record<string, unknown>;
+  const validComment = comment === undefined || typeof comment === 'string';
   const validUrl = url === undefined || (typeof url === 'string' && /^https?:\/\//.test(url));
-  return typeof name === 'string' && name !== '' && typeof comment === 'string' && validUrl;
+  return isFilledString(kind) && isFilledString(name) && isFilledString(by) && validComment && validUrl;
 }
 
 /** src/data/recommendations.json の中身を確かめる。形が違えばビルドを止める */
 export function parseRecommendations(value: unknown): Recommendation[] {
   if (!Array.isArray(value) || value.length === 0 || !value.every(isRecommendation)) {
-    throw new Error('src/data/recommendations.json は { name, comment, url? } の1件以上の配列にしてください（url は http(s) のみ）');
+    throw new Error(
+      'src/data/recommendations.json は { kind, name, by, comment?, url? } の1件以上の配列にしてください（url は http(s) のみ）',
+    );
   }
   return value;
 }

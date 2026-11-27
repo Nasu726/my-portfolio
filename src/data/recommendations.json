@@ -1,6 +1,35 @@
 [
   {
-    "name": "（ここにおすすめを書く）",
-    "comment": "src/data/recommendations.json に { name, comment, url } を書き足すと、日本時間の月曜0時に1件ずつ入れ替わります。url は無くても構いません。"
+    "kind": "本",
+    "name": "一九八四年",
+    "by": "ジョージ・オーウェル 著／高橋和久 訳（早川書房）"
+  },
+  {
+    "kind": "音楽",
+    "name": "Охота на лисицу",
+    "by": "Грин Апельсин",
+    "url": "https://www.youtube.com/watch?v=xzGnP0HKf5Y"
+  },
+  {
+    "kind": "本",
+    "name": "チ。―地球の運動について―",
+    "by": "魚豊（小学館）"
+  },
+  {
+    "kind": "音楽",
+    "name": "Северный ветер",
+    "by": "Грин Апельсин",
+    "url": "https://www.youtube.com/watch?v=1Si5Eo0hBiU"
+  },
+  {
+    "kind": "本",
+    "name": "ひゃくえむ。",
+    "by": "魚豊（講談社）"
+  },
+  {
+    "kind": "音楽",
+    "name": "Слаще мёда",
+    "by": "Грин Апельсин",
+    "url": "https://www.youtube.com/watch?v=QVKPvjWFzOo"
   }
 ]

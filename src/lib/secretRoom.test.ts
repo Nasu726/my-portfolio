@@ -65,9 +65,14 @@ test('今週の一杯は、日本時間の月曜0時に切り替わる', () => {
 });
 
 test('おすすめの一覧は形を確かめ、違えばエラーにする', () => {
-  const ok = [{ name: '本', comment: 'よい' }, { name: 'ツール', comment: '便利', url: 'https://example.com' }];
+  const ok = [
+    { kind: '本', name: '題名', by: '著者（出版社）' },
+    { kind: '音楽', name: '曲名', by: 'アーティスト', comment: 'よい', url: 'https://example.com' },
+  ];
   assert.deepEqual(parseRecommendations(ok), ok);
-  for (const bad of [[], {}, [{ name: '', comment: 'x' }], [{ name: 'x' }], [{ name: 'x', comment: 'y', url: 'javascript:alert(1)' }]]) {
+  const base = { kind: '本', name: '題名', by: '著者' };
+  const bads = [[], {}, [{ ...base, name: '' }], [{ kind: '本', name: '題名' }], [{ ...base, url: 'javascript:alert(1)' }], [{ ...base, comment: 1 }]];
+  for (const bad of bads) {
     assert.throws(() => parseRecommendations(bad), /recommendations\.json/, JSON.stringify(bad));
   }
 });

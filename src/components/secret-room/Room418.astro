@@ -17,10 +17,10 @@ const recommendations = parseRecommendations(recommendationsJson);
   <p class="reply" role="status" data-reply></p>
 
   <div class="cup" data-cup hidden>
-    <p class="cup-label">今週の一杯</p>
     {
       recommendations.map((item, index) => (
         <article class="cup-item" data-pick={index} hidden>
+          <p class="cup-label">今週の一杯 · {item.kind}</p>
           <h2 class="cup-name">
             {item.url ? (
               <a href={item.url} target="_blank" rel="noopener noreferrer">
@@ -30,7 +30,8 @@ const recommendations = parseRecommendations(recommendationsJson);
               item.name
             )}
           </h2>
-          <p class="cup-comment">{item.comment}</p>
+          <p class="cup-by">{item.by}</p>
+          {item.comment && <p class="cup-comment">{item.comment}</p>}
         </article>
       ))
     }
@@ -135,6 +136,11 @@ const recommendations = parseRecommendations(recommendationsJson);
   }
   .cup-name a:hover {
     text-decoration: underline;
+  }
+  .cup-by {
+    margin-top: 0.15rem;
+    font-size: 0.8rem;
+    color: var(--color-gray-500);
   }
   .cup-comment {
     margin-top: 0.4rem;

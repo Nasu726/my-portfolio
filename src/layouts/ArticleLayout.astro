@@ -2,6 +2,9 @@
 // ブログ記事と作品の詳細ページの共通レイアウト。
 // 作品ページだけにあるリンクのボタンなどは、ヘッダーの末尾に slot="links" で差し込む。
 import { render } from 'astro:content';
+// 数式（rehype-katex が出力する HTML）のスタイルとフォント。CDN が読めないと数式が崩れるので、
+// 変換に使っているのと同じ katex パッケージから読み込んで、ビルドに含めて配信する
+import 'katex/dist/katex.min.css';
 import BaseLayout from './BaseLayout.astro';
 import TagBadge from '../components/TagBadge.astro';
 import TableOfContents from '../components/TableOfContents.astro';
@@ -32,7 +35,6 @@ const showToc = tocHeadings.length >= MIN_TOC_HEADINGS;
   description={data.description}
   ogImage={ogImage}
   ogType="article"
-  useKatex
   wide
 >
   <div class="lg:grid lg:grid-cols-[minmax(0,42rem)_15rem] lg:gap-10 lg:justify-center">

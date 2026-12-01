@@ -12,7 +12,6 @@ interface Props {
   ogImage?: string;
   /** 記事ページは 'article'、それ以外は 'website' */
   ogType?: 'website' | 'article';
-  useKatex?: boolean;
   /** 画面ぴったりに収め、Footerなし・スクロール不可にする（404ページ用） */
   fullHeight?: boolean;
   /** メインコンテナを広げる（記事ページでサイドバー目次を置くため） */
@@ -24,7 +23,6 @@ const {
   description = SITE_DESCRIPTION,
   ogImage = '/og/pages/home.png',
   ogType = 'website',
-  useKatex = false,
   fullHeight = false,
   wide = false,
 } = Astro.props;
@@ -75,13 +73,6 @@ const OG_IMAGE_HEIGHT = '630';
     <meta name="twitter:image" content={ogImageUrl} />
     <meta name="twitter:image:alt" content={`${title} | nasu`} />
 
-    {useKatex && (
-      <link
-        rel="stylesheet"
-        href="https://cdn.jsdelivr.net/npm/katex@0.18.11/dist/katex.min.css"
-        crossorigin="anonymous"
-      />
-    )}
     {/* 開発中だけ、links:update で情報を取得していない埋め込みを目立たせる（src/lib/embed.ts の plainLink） */}
     {import.meta.env.DEV && (
       <style is:inline>

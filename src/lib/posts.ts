@@ -1,7 +1,7 @@
 // ブログ記事の公開判定（予約投稿）。
 // このサイトは静的サイトなので「ビルドした時点で公開時刻を過ぎている記事」だけを出力する。
-// 公開日のうちに記事を出すため、公開時刻を迎えた記事がある日は空コミットを push して
-// Cloudflare Pages に再ビルドさせている（.github/workflows/scheduled-publish.yml）。
+// 公開日のうちに記事を出すため、毎日 日本時間 0:00 に Cloudflare Pages を再ビルドしている
+// （workers/publish-cron の Cron Trigger から Deploy Hook を呼ぶ）。
 
 // 日本時間は UTC+9
 const JST_OFFSET_MS = 9 * 60 * 60 * 1000;
@@ -29,18 +29,4 @@ export function isPublished(
   // 開発サーバー（npm run dev）では予約中の記事も表示し、公開前に見た目を確認できるようにする
   if (showScheduled) return true;
   return publishAt(data.pubDate) <= now;
-}
-
-/** 前回のビルド（= 最後の push）以降に公開時刻を迎えた記事があるか。
- *  あれば本番を再ビルドする必要がある。定期実行が飛んだ日があっても、次の実行で拾える。 */
-export function hasNewlyPublished(
-  posts: { draft: boolean; pubDate: Date }[],
-  lastBuild: Date,
-  now: Date = new Date(),
-): boolean {
-  return posts.some((p) => {
-    if (p.draft) return false;
-    const at = publishAt(p.pubDate);
-    return lastBuild < at && at <= now;
-  });
 }

@@ -4,6 +4,9 @@ node_modules/
 .env.*
 !.env.example
 .astro/
+# wrangler（workers/publish-cron）の作業フォルダと、ローカル用の秘密の値
+.wrangler/
+.dev.vars*
 .claude/
 .vscode/
 bash*

@@ -1,0 +1,10 @@
+{
+  "name": "nasu-uk-publish-cron",
+  "main": "index.js",
+  "compatibility_date": "2026-06-01",
+  // 毎日 UTC 15:00 = 日本時間 0:00
+  "triggers": { "crons": ["0 15 * * *"] },
+  // 定期実行だけの Worker なので、外から叩ける URL は作らない
+  "workers_dev": false,
+  "preview_urls": false
+}

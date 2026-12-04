@@ -191,6 +191,31 @@ pre.has-copy-btn {
 .prose figcaption {
   text-align: center;
 }
+/* ![説明|50%](画像) で、記事の幅に対する画像の幅を決める（src/lib/articleHtml.ts） */
+.prose figure.image-sized {
+  width: var(--image-width);
+  margin-inline: auto;
+}
+.prose figure.image-sized img,
+.prose .image-row img {
+  width: 100%;
+}
+/* 改行だけで続けて書いた画像は横に並べる。幅の指定がなければ等分 */
+.prose .image-row {
+  display: flex;
+  gap: 0.75rem;
+  align-items: flex-start;
+  justify-content: center;
+  margin-block: 2em;
+}
+.prose .image-row figure {
+  flex: 1 1 0;
+  min-width: 0;
+  margin: 0;
+}
+.prose .image-row figure.image-sized {
+  flex: 0 1 var(--image-width);
+}
 
 /* X の投稿の引用枠（src/lib/embed.ts の tweetNode）。読み込めたら X 公式の埋め込みに置き換わる */
 .tweet {

@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import type { Element, ElementContent, Root } from 'hast';
-import { rehypeExternalLinks, rehypeImageCaptions } from './articleHtml.ts';
+import { parseImageSize, rehypeExternalLinks, rehypeImageCaptions } from './articleHtml.ts';
 
 const externalLinks = rehypeExternalLinks({ site: 'https://nasu.uk' });
 const imageCaptions = rehypeImageCaptions();
@@ -61,4 +61,39 @@ test('alt が空の画像と、文中の画像はキャプションを付けな�
   imageCaptions(noAlt);
   imageCaptions(inline);
   assert.deepEqual([noAlt, inline], before);
+});
+
+test('alt の末尾の |幅% を取り出し、alt からは外す', () => {
+  assert.deepEqual(parseImageSize('説明|50%'), { alt: '説明', width: 50 });
+  assert.deepEqual(parseImageSize('説明 | 33.3%'), { alt: '説明', width: 33.3 });
+  assert.deepEqual(parseImageSize('|100%'), { alt: '', width: 100 });
+  for (const alt of ['説明|0%', '説明|150%', '説明|50', 'A|B', '説明']) {
+    assert.deepEqual(parseImageSize(alt), { alt }, alt);
+  }
+});
+
+test('幅を指定した画像は、幅を CSS 変数で渡し、キャプションには数字を出さない', () => {
+  const tree = rootOf(el('p', {}, [el('img', { src: 'a.png', alt: '説明|50%' })]));
+  imageCaptions(tree);
+  assert.deepEqual(
+    tree.children[0],
+    el('figure', { className: ['image-sized'], style: '--image-width: 50%' }, [
+      el('img', { src: 'a.png', alt: '説明' }),
+      el('figcaption', {}, [{ type: 'text', value: '説明' }]),
+    ]),
+  );
+});
+
+test('改行だけで続けて書いた画像は、横に並べる', () => {
+  const a = el('img', { src: 'a.png', alt: '左' });
+  const b = el('img', { src: 'b.png', alt: '' });
+  const tree = rootOf(el('p', {}, [a, { type: 'text', value: '\n' }, b]));
+  imageCaptions(tree);
+  assert.deepEqual(
+    tree.children[0],
+    el('div', { className: ['image-row'] }, [
+      el('figure', {}, [a, el('figcaption', {}, [{ type: 'text', value: '左' }])]),
+      el('figure', {}, [b]),
+    ]),
+  );
 });

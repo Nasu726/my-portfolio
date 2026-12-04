@@ -1,11 +1,13 @@
 ---
+import { pagePath } from '../lib/site';
+
 const navLinks = [
   { href: '/', label: 'Home' },
   { href: '/Blog', label: 'Blog' },
   { href: '/Works', label: 'Works' },
 ];
 
-const currentPath = Astro.url.pathname;
+const currentPath = pagePath(Astro.url.pathname);
 ---
 
 <header class="sticky top-0 z-50 bg-white/90 backdrop-blur border-b border-purple-100 shadow-sm">

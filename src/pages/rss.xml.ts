@@ -10,6 +10,8 @@ export async function GET(context: APIContext) {
     title: 'nasuのブログ',
     description: BLOG_DESCRIPTION,
     site: context.site!,
+    // 記事の URL は末尾の / なし（astro.config.mjs の trailingSlash: 'never'）
+    trailingSlash: false,
     items: posts.map((post) => ({
       title: post.data.title,
       description: post.data.description,

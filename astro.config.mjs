@@ -12,6 +12,10 @@ const site = 'https://nasu.uk';
 
 export default defineConfig({
   site,
+  // URL は末尾の / なしにそろえる（開発サーバーと同じ）。ページを Blog/foo.html の形で出力すると、
+  // Cloudflare Pages が /Blog/foo で配信し、以前の /Blog/foo/ は /Blog/foo へ 308 リダイレクトする。
+  trailingSlash: 'never',
+  build: { format: 'file' },
   // ひみつの部屋（404 の「それとも...」から入る）は、サイトマップに載せない
   integrations: [sitemap({ filter: (page) => !page.includes('/secret-room') })],
   vite: {

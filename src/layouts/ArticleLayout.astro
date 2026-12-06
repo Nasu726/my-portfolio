@@ -45,9 +45,11 @@ const showToc = tocHeadings.length >= MIN_TOC_HEADINGS;
   ogType="article"
   wide
 >
-  <!-- PC の全画面では2列にし、右の列に目次を置く。目次以外は左の列 -->
+  <!-- PC の全画面では2列にし、右の列に目次を置く。目次以外は左の列。
+       w-full がないと、main（flex の列）の中で mx-auto の幅が中身に合わせて決まり、
+       折り返せないコードの行などに引っぱられて、スマホで画面の外まで広がる -->
   <article
-    class="max-w-2xl mx-auto lg:max-w-none lg:grid lg:grid-cols-[minmax(0,42rem)_15rem] lg:gap-x-10 lg:justify-center"
+    class="w-full max-w-2xl mx-auto lg:max-w-none lg:grid lg:grid-cols-[minmax(0,42rem)_15rem] lg:gap-x-10 lg:justify-center"
   >
     <header class="mb-8 lg:col-start-1">
       <div class="flex flex-wrap gap-1 mb-3">

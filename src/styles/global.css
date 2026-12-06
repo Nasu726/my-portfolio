@@ -38,8 +38,11 @@ pre::-webkit-scrollbar {
   display: none;
 }
 pre.has-copy-btn {
-  position: relative !important;
   padding-top: 2.5rem !important;
+}
+/* コピーボタンの位置の基準。pre と違って横にスクロールしないので、ボタンが流れない */
+.code-block {
+  position: relative;
 }
 
 /* 本文中のリンク：常時下線だと文章が読みにくいのでホバー時のみ表示する */

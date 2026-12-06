@@ -156,7 +156,12 @@ const showToc = tocHeadings.length >= MIN_TOC_HEADINGS;
         }, RESET_DELAY_MS);
       }
     });
+    // pre は横にスクロールするので、ボタンを pre の中に入れるとコードと一緒に流れる。
+    // スクロールしない入れ物で pre を包み、ボタンはその入れ物の右上に置く
+    const wrapper = document.createElement('div');
+    wrapper.className = 'code-block';
+    pre.before(wrapper);
+    wrapper.append(pre, btn);
     pre.classList.add('has-copy-btn');
-    pre.appendChild(btn);
   });
 </script>

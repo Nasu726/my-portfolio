@@ -1,0 +1,6 @@
+# Cloudflare Pages の応答ヘッダー。
+# /_astro/ のファイル（CSS・JS・フォント・記事の画像）は名前に中身のハッシュが入り、
+# 中身が変われば名前も変わるので、ブラウザに1年キャッシュさせる。
+# HTML などそれ以外は、Pages の既定（max-age=0, must-revalidate）のまま毎回確かめる。
+/_astro/*
+  Cache-Control: public, max-age=31536000, immutable

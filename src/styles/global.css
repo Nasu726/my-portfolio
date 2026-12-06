@@ -1,14 +1,6 @@
 @import "tailwindcss";
 @plugin "@tailwindcss/typography";
 
-@font-face {
-  font-family: 'Noto Sans JP';
-  font-style: normal;
-  font-weight: 100 900;
-  font-display: swap;
-  src: url('/fonts/Noto_Sans_JP/NotoSansJP-VariableFont_wght.ttf') format('truetype');
-}
-
 @theme {
   --color-pastel-pink: #ffd6e0;
   --color-pastel-lavender: #e8d5f5;
@@ -20,7 +12,8 @@
   --color-accent: #b39ddb;
   --color-accent-hover: #9575cd;
 
-  --font-sans: 'Noto Sans JP', 'Hiragino Kaku Gothic ProN', 'Yu Gothic', sans-serif;
+  /* Noto Sans JP Variable は @fontsource-variable/noto-sans-jp（BaseLayout.astro で読み込む） */
+  --font-sans: 'Noto Sans JP Variable', 'Hiragino Kaku Gothic ProN', 'Yu Gothic', sans-serif;
   --font-mono: 'JetBrains Mono', 'Consolas', monospace;
 }
 

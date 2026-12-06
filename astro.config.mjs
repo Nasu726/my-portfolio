@@ -16,6 +16,8 @@ export default defineConfig({
   // Cloudflare Pages が /Blog/foo で配信し、以前の /Blog/foo/ は /Blog/foo へ 308 リダイレクトする。
   trailingSlash: 'never',
   build: { format: 'file' },
+  // サイト内のリンクは、マウスを乗せた時点で先に読み込んでおく
+  prefetch: { prefetchAll: true },
   // ひみつの部屋（404 の「それとも...」から入る）は、サイトマップに載せない
   integrations: [sitemap({ filter: (page) => !page.includes('/secret-room') })],
   vite: {

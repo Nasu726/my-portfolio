@@ -27,10 +27,11 @@ const TITLE_FONT_SIZE_SHORT = '60px';
 // display: 'block' + lineClamp でないと行数が制限されない
 const MAX_TEXT_LINES = 2;
 
-// フォントを一度だけ読み込む
+// フォントを一度だけ読み込む。satori は woff2 を読めないので TTF を使う。
+// ビルド時にしか使わないので public/ には置かない（置くと 5MB ずつ配信物に入る）
 function loadFont(file: string): Buffer | null {
   try {
-    return readFileSync(join(root, 'public/fonts/Noto_Sans_JP/static', file));
+    return readFileSync(join(root, 'src/assets/fonts/Noto_Sans_JP', file));
   } catch {
     return null;
   }

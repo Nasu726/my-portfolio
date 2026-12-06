@@ -4,6 +4,8 @@ import Footer from '../components/Footer.astro';
 import SeasonalBackground from '../components/SeasonalBackground.astro';
 import TweetEmbed from '../components/TweetEmbed.astro';
 import { SITE_DESCRIPTION, pagePath } from '../lib/site';
+// 本文のフォント。文字の範囲ごとに分けた woff2 で、ページで使う文字の分だけ読み込まれる
+import '@fontsource-variable/noto-sans-jp';
 import '../styles/global.css';
 
 interface Props {

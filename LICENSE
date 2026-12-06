@@ -37,7 +37,8 @@ Copyright (c) 2026 nasu. All rights reserved.
 
 Third-party materials keep their own licenses:
 
-- Noto Sans JP (public/fonts/Noto_Sans_JP/) is licensed under the
+- Noto Sans JP (src/assets/fonts/Noto_Sans_JP/, and the npm package
+  @fontsource-variable/noto-sans-jp) is licensed under the
   SIL Open Font License 1.1 (see OFL.txt in that directory)
 - Titles, descriptions and images of external pages shown in link cards
   (src/data/link-cards.json) and embedded content belong to their owners

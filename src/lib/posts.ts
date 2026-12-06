@@ -30,3 +30,17 @@ export function isPublished(
   if (showScheduled) return true;
   return publishAt(data.pubDate) <= now;
 }
+
+/** 記事の下に出す「前の記事」（ひとつ古い）と「次の記事」（ひとつ新しい）。
+ *  フォルダに関係なく、全記事を公開日順（同じ日は ID 順）に並べてつなぐ。
+ *  posts には公開済みの記事だけを渡す（予約中の記事へのリンクを作らないため） */
+export function adjacentPosts<T extends { id: string; data: { pubDate: Date } }>(
+  posts: readonly T[],
+  id: string,
+): { prev?: T; next?: T } {
+  const sorted = [...posts].sort(
+    (a, b) => a.data.pubDate.valueOf() - b.data.pubDate.valueOf() || a.id.localeCompare(b.id),
+  );
+  const i = sorted.findIndex((p) => p.id === id);
+  return i < 0 ? {} : { prev: sorted[i - 1], next: sorted[i + 1] };
+}

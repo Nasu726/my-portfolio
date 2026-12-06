@@ -17,9 +17,17 @@ interface Props {
   /** 記事の下に出す「一覧に戻る」リンク */
   backHref: string;
   backLabel: string;
+  /** 記事の下に出す、前（ひとつ古い）と次（ひとつ新しい）の記事 */
+  prev?: ArticleLink;
+  next?: ArticleLink;
 }
 
-const { entry, ogImage, backHref, backLabel } = Astro.props;
+interface ArticleLink {
+  href: string;
+  title: string;
+}
+
+const { entry, ogImage, backHref, backLabel, prev, next } = Astro.props;
 const { data } = entry;
 const { Content, headings } = await render(entry);
 
@@ -87,6 +95,29 @@ const showToc = tocHeadings.length >= MIN_TOC_HEADINGS;
     </div>
 
     <footer class="lg:col-start-1 mt-12 pt-6 border-t border-purple-100">
+      <!-- 前後の記事。前の記事がなくても、次の記事は右の列に置く -->
+      {(prev || next) && (
+        <nav aria-label="前後の記事" class="grid gap-3 sm:grid-cols-2 mb-6">
+          {prev && (
+            <a
+              href={prev.href}
+              class="group block px-4 py-3 rounded-xl border border-purple-100 bg-white hover:bg-purple-50 transition-colors"
+            >
+              <span class="block text-xs text-gray-400">← 前の記事</span>
+              <span class="block mt-1 text-sm font-medium text-gray-700 group-hover:text-purple-700">{prev.title}</span>
+            </a>
+          )}
+          {next && (
+            <a
+              href={next.href}
+              class="group block px-4 py-3 rounded-xl border border-purple-100 bg-white hover:bg-purple-50 transition-colors sm:col-start-2 sm:text-right"
+            >
+              <span class="block text-xs text-gray-400">次の記事 →</span>
+              <span class="block mt-1 text-sm font-medium text-gray-700 group-hover:text-purple-700">{next.title}</span>
+            </a>
+          )}
+        </nav>
+      )}
       <a
         href={backHref}
         class="inline-block -m-3 p-3 text-sm text-purple-500 hover:text-purple-700 transition-colors"

@@ -1,0 +1,18 @@
+#!/bin/sh
+# コミットの直前に実行される。clone したら一度だけ `git config core.hooksPath .githooks` で有効にする（README）
+
+# stage したファイルの一覧。日本語のパスを "\346..." のようにエスケープさせず、移動（git mv）は追加として数える
+staged() {
+  git -c core.quotepath=false diff --cached --name-only --no-renames --diff-filter="$1"
+}
+
+# 記事の画像か Markdown をコミットするときは、画像を縮めて WebP にし、記事の参照を書き換えて確かめる
+# （scripts/optimize-images.mjs）
+if staged AM | grep -qiE '^src/content/.*\.(heic|heif|jpe?g|png|webp|md)$'; then
+  node scripts/optimize-images.mjs || exit 1
+fi
+
+# 記事の Markdown をコミットするときだけ、リンクカードと X の投稿の情報を取得して同じコミットに含める
+staged ACM | grep -q '^src/content/.*\.md$' || exit 0
+node scripts/update-link-cards.mjs || exit 1
+git add src/data/link-cards.json src/data/tweets.json

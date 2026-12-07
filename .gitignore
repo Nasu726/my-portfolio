@@ -10,6 +10,8 @@ node_modules/
 .claude/
 .vscode/
 bash*
+# コミット前に縮めた画像の元画像（scripts/optimize-images.mjs が移す。この PC にだけ残す）
+.image-originals/
 
 # 個人用運営メモ
 OPERATIONS.md

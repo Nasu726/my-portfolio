@@ -3,6 +3,7 @@ title: "マイページを作りました"
 description: "Astrofyを使ってマイページを作りました。ドメイン取得からサイト公開までの記録です。"
 pubDate: 2026-01-08
 tags: ["Astro", "Cloudflare", "Web", "Info"]
+category: 制作
 ---
 
 ## 自己紹介

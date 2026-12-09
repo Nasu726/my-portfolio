@@ -4,6 +4,7 @@ description: "初心者がWeb開発で困らないようにするためのshadcn
 pubDate: 2026-08-23
 # updateDate: 
 tags: ["Web", "Astro", "React", "shadcn", "UI", "Works"]
+category: 制作
 draft: false
 ---
 

@@ -25,7 +25,8 @@ export async function getWorks(): Promise<Work[]> {
 export function toCard(entry: Post | Work): UnifiedPost {
   const { title, description, pubDate, tags } = entry.data;
   const section = entry.collection === 'blog' ? 'Blog' : 'Works';
-  return { title, description, pubDate, tags, href: `/${section}/${entry.id}`, external: false };
+  const category = entry.collection === 'blog' ? entry.data.category : undefined;
+  return { title, description, pubDate, tags, href: `/${section}/${entry.id}`, external: false, category };
 }
 
 /** 自分のブログ記事と Qiita の記事を合わせ、カード用の形にして新しい順に返す */

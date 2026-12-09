@@ -1,6 +1,7 @@
 import { defineCollection } from 'astro:content';
 import { z } from 'astro/zod';
 import { glob } from 'astro/loaders';
+import { CATEGORIES } from './lib/categories';
 
 // `updatedDate:` を空欄で書いた場合は、行が無いのと同じ扱い（未設定）にする。
 // そのまま coerce すると null が 1970-01-01 になってしまうため
@@ -21,6 +22,7 @@ const blog = defineCollection({
     pubDate: z.coerce.date(),
     updatedDate: optionalDate,
     tags: z.array(z.string()).default([]),
+    category: z.enum(CATEGORIES),
     draft: z.boolean().default(false),
   }),
 });

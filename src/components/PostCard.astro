@@ -1,6 +1,7 @@
 ---
 import TagBadge from './TagBadge.astro';
 import { formatDate } from '../lib/format';
+import { CATEGORY_STYLES, type Category } from '../lib/categories';
 
 interface Props {
   title: string;
@@ -10,19 +11,30 @@ interface Props {
   href: string;
   external?: boolean;
   badge?: string;
+  category?: Category;
 }
 
-const { title, description, pubDate, tags, href, external = false, badge } = Astro.props;
+const { title, description, pubDate, tags, href, external = false, badge, category } = Astro.props;
 const dateStr = formatDate(pubDate);
+const categoryStyle = category && CATEGORY_STYLES[category];
 ---
 
 <!-- カード全体をクリック可能にしつつ、タグリンクも機能させる（stretched-link パターン） -->
 <div
-  class="group relative bg-white rounded-2xl border border-purple-100 p-5
+  class="group relative overflow-hidden bg-white rounded-2xl border border-purple-100 p-5
          hover:border-purple-300 hover:shadow-md transition-all"
 >
+  <!-- カテゴリの色のバー（左端）。色だけに頼らないよう、カテゴリ名も日付の横に出す -->
+  {categoryStyle && (
+    <span aria-hidden="true" class={`absolute inset-y-0 left-0 w-1.5 ${categoryStyle.bar}`}></span>
+  )}
   <div class="flex items-center gap-2 mb-1.5">
     <p class="text-xs text-gray-400">{dateStr}</p>
+    {categoryStyle && (
+      <span class={`px-1.5 py-0.5 rounded text-[10px] font-bold ${categoryStyle.label}`}>
+        {category}
+      </span>
+    )}
     {badge && (
       <span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-green-50 text-green-600">
         {badge}

@@ -3,6 +3,7 @@ title: "マイページを刷新しました"
 description: "Astrofyテンプレートから脱却し、Astro v7 + Tailwind CSS v4でゼロから作り直しました。新サイトとの差分や改善点を紹介します。"
 pubDate: 2026-06-29
 tags: ["Astro", "Web", "Info"]
+category: 制作
 ---
 
 ## 旧サイト（my-portfolio）からの刷新

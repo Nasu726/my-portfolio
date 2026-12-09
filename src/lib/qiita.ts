@@ -1,5 +1,6 @@
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
+import type { Category } from './categories';
 
 // 記事ストア。Qiita APIから取得した記事を表示用フォーマットのままリポジトリに
 // コミットして保持する。ビルド時はこのファイルを読むだけでネットワーク通信は発生しない。
@@ -14,6 +15,8 @@ export type UnifiedPost = {
   href: string;
   external: boolean;
   badge?: string;
+  /** 自分のブログ記事だけに付く。Qiita の記事と作品には付かない */
+  category?: Category;
 };
 
 type StoredPost = Omit<UnifiedPost, 'pubDate'> & { pubDate: string };

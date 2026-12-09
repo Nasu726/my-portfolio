@@ -3,6 +3,7 @@ title: "Brainfuckビジュアライザを公開"
 description: "Brainfuckの動作を可視化するビジュアライザを公開。様々なアルゴリズムやデータ構造・機械の動作を可視化するAlgoVizの第1弾です。"
 pubDate: 2026-02-22
 tags: ["React", "C++", "Visualizer", "Works"]
+category: 制作
 ---
 
 ## Brainfuckビジュアライザを公開

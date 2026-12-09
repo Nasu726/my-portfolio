@@ -3,6 +3,7 @@ title: "Nasu Stack v2 を公開しました"
 description: "部品・フック・契約の各層で選択肢を増やした v2.0.0 から、実アプリで責任境界を確かめる dogfooding を始めた v2.1.0、セキュリティパッチの v2.1.1 までの更新をまとめました。"
 pubDate: 2026-10-07
 tags: ["Web", "Astro", "React", "shadcn", "UI", "Works"]
+category: 制作
 ---
 
 ## Nasu Stack v2 を公開しました

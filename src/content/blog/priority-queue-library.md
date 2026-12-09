@@ -3,6 +3,7 @@ title: "heapqが使いづらいのでpriority_queueを自作した話"
 description: "Pythonの標準ライブラリheapqが使いづらすぎたので、PyPy環境でheapqよりも高速に動くライブラリを自作しました。"
 pubDate: 2026-04-01
 tags: ["Python", "アルゴリズム", "競技プログラミング"]
+category: 技術
 ---
 
 ## priority_queueのライブラリを自作しました

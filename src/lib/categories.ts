@@ -11,5 +11,5 @@ export const CATEGORY_STYLES: Record<Category, { bar: string; label: string }> =
   言語: { bar: 'bg-rose-500', label: 'bg-rose-50 text-rose-700' },
   趣味: { bar: 'bg-amber-500', label: 'bg-amber-50 text-amber-700' },
   エッセイ: { bar: 'bg-teal-500', label: 'bg-teal-50 text-teal-700' },
-  雑記: { bar: 'bg-slate-400', label: 'bg-slate-100 text-slate-600' },
+  雑記: { bar: 'bg-green-500', label: 'bg-green-50 text-green-700' },
 };

@@ -1,6 +1,9 @@
 ---
-// 記事の目次。h2 と h3 を、h3 を一段下げて並べる。置く場所ごとの枠の見た目は class で渡す
+// 記事の目次。h2 ごとに、その下の h3 を左の線でまとめて並べる。置く場所ごとの枠の見た目は class で渡す。
+// - スマホ・タブレット（本文の上に置くとき）：項目が多い目次は上の何行かだけ出し、「もっと見る」で全部開く
+// - PC の全画面（右の列に置くとき）：いつも全部出し、いま読んでいる見出しを色で示す
 import type { MarkdownHeading } from 'astro';
+import { groupTocHeadings, numberTocRows } from '../lib/toc';
 
 interface Props {
   headings: MarkdownHeading[];
@@ -8,17 +11,166 @@ interface Props {
 }
 
 const { headings, class: className } = Astro.props;
+
+// スマホ・タブレットで、閉じた状態でも出しておく行の数（h2 も h3 も 1 行）
+const VISIBLE_ROWS = 5;
+// 行がこの数以上ある目次だけ、下を畳む。隠れる行が 1、2 行だけなら、畳まずに全部出したほうが早い
+const COLLAPSE_MIN_ROWS = VISIBLE_ROWS + 3;
+const { groups, rowCount } = numberTocRows(groupTocHeadings(headings));
+const collapsible = rowCount >= COLLAPSE_MIN_ROWS;
+const hiddenCount = rowCount - VISIBLE_ROWS;
+// 畳んだときに隠す行。data-toc-extra を付けた要素を、畳んでいるあいだ CSS で消す
+const extra = (row: number) => (collapsible && row >= VISIBLE_ROWS ? '' : undefined);
+
+// 長い見出しは省略せず折り返す。block にして、2行目も1行目の頭にそろえる。
+// 項目ごとに角丸の当たり判定と背景を持たせ、折り返した見出しどうしの境目が分かるようにする
+const linkBase =
+  'block -mx-2 px-2 py-1 rounded-md leading-snug transition-colors hover:bg-purple-100 ' +
+  'aria-[current=location]:bg-purple-100 aria-[current=location]:text-purple-800';
+// h3 は頭に小さな点を置き、折り返した2行目は点の右にそろえる。長い見出しが続いても、どこから次の項目か分かる
+const subLink =
+  'relative pl-4 text-[0.8125rem] text-gray-600 ' +
+  "before:absolute before:left-1.5 before:top-[0.85em] before:size-1 before:rounded-full before:bg-purple-300 before:content-['']";
 ---
 
-<nav class={className}>
-  <p class="font-bold text-gray-700 mb-2">目次</p>
-  <ol class="space-y-1">
-    {headings.map(({ depth, slug, text }) => (
-      <li style={`padding-left: ${(depth - 2) * 1.25}rem`}>
-        <a href={`#${slug}`} class="text-purple-600 hover:text-purple-800 hover:underline transition-colors">
-          {text}
-        </a>
+<nav class={className} aria-label="目次" data-toc>
+  <p class="font-bold text-gray-700">目次</p>
+  <ol id="toc-list" class="mt-3 divide-y divide-purple-100">
+    {groups.map(({ heading, children }) => (
+      <li class="py-2 first:pt-0 last:pb-0" data-toc-extra={extra(heading?.row ?? children[0]?.row ?? 0)}>
+        {heading && (
+          <a href={`#${heading.slug}`} data-toc-link={heading.slug} class={`${linkBase} font-semibold text-gray-800`}>
+            {heading.text}
+          </a>
+        )}
+        {children.length > 0 && (
+          <ol
+            class:list={['ml-1 pl-1 border-l-2 border-purple-200 space-y-1', heading && 'mt-1']}
+            data-toc-extra={extra(children[0].row)}
+          >
+            {children.map(({ slug, text, row }) => (
+              <li data-toc-extra={extra(row)}>
+                <a href={`#${slug}`} data-toc-link={slug} class={`${linkBase} ${subLink}`}>
+                  {text}
+                </a>
+              </li>
+            ))}
+          </ol>
+        )}
       </li>
     ))}
   </ol>
+  {collapsible && (
+    <>
+      {/* JS が動くときだけ出す。JS が無ければ畳まず、目次は全部見えたまま */}
+      <button
+        type="button"
+        class="toc-toggle mt-2 flex w-full items-center justify-center gap-1.5 rounded-md py-2 text-xs font-medium text-purple-700 transition-colors hover:bg-purple-100 lg:hidden"
+        aria-controls="toc-list"
+        aria-expanded="true"
+        hidden
+      >
+        <span class="toc-more">もっと見る（残り {hiddenCount} 項目）</span>
+        <span class="toc-less">目次を折りたたむ</span>
+      </button>
+      <script is:inline>
+        // 描画の前に畳んでおき、全部出た目次が一瞬見えないようにする
+        (() => {
+          const button = document.currentScript.previousElementSibling;
+          const nav = button.closest('[data-toc]');
+          const setCollapsed = (collapsed) => {
+            nav.toggleAttribute('data-toc-collapsed', collapsed);
+            button.setAttribute('aria-expanded', String(!collapsed));
+          };
+          setCollapsed(true);
+          button.hidden = false;
+          button.addEventListener('click', () => {
+            const collapse = !nav.hasAttribute('data-toc-collapsed');
+            setCollapsed(collapse);
+            // 下まで読んでから畳むと目次が画面の上に消えるので、目次の頭が固定ヘッダー（4rem）の下に見える位置まで戻す
+            const top = nav.getBoundingClientRect().top - 80;
+            if (collapse && top < 0) window.scrollBy({ top });
+          });
+        })();
+      </script>
+    </>
+  )}
 </nav>
+
+<style>
+  /* 畳むのはスマホ・タブレットだけ。PC の全画面ではボタンも出さず、いつも全部出す */
+  @media (max-width: 63.999rem) {
+    [data-toc-collapsed] [data-toc-extra] {
+      display: none;
+    }
+  }
+  [data-toc-collapsed] .toc-less,
+  [data-toc]:not([data-toc-collapsed]) .toc-more {
+    display: none;
+  }
+  /* 開閉の矢印。畳んでいるときは下向き、開いているときは上向き */
+  .toc-toggle::after {
+    content: '';
+    width: 0.4rem;
+    height: 0.4rem;
+    border-right: 2px solid currentColor;
+    border-bottom: 2px solid currentColor;
+    transform: translateY(1px) rotate(-135deg);
+  }
+  [data-toc-collapsed] .toc-toggle::after {
+    transform: translateY(-2px) rotate(45deg);
+  }
+  .toc-toggle:focus-visible {
+    outline: 2px solid var(--color-purple-400);
+    outline-offset: 2px;
+  }
+</style>
+
+<script>
+  // いま読んでいる見出しの項目に aria-current="location" を付ける（色は aria-[current=location] で付ける）。
+  // 見出しの上端が、固定ヘッダー（4rem）の少し下の線より上にあれば、その見出しを読んでいるとみなす
+  const ACTIVE_LINE_PX = 96;
+  // ページの一番下まで来たとみなす余裕。短い最後の節は、見出しが線まで上がらないので
+  const BOTTOM_SLACK_PX = 2;
+  // 右の列の中で強調した項目を見える位置まで動かすとき、枠の端からあける幅
+  const SCROLL_MARGIN_PX = 16;
+
+  document.querySelectorAll<HTMLElement>('[data-toc]').forEach((toc) => {
+    const links = [...toc.querySelectorAll<HTMLAnchorElement>('[data-toc-link]')];
+    const targets = links.map((a) => document.getElementById(a.dataset.tocLink ?? ''));
+    let current: HTMLAnchorElement | undefined;
+    let scheduled = false;
+
+    const update = () => {
+      scheduled = false;
+      let next: HTMLAnchorElement | undefined;
+      targets.forEach((target, i) => {
+        if (target && target.getBoundingClientRect().top <= ACTIVE_LINE_PX) next = links[i];
+      });
+      const atBottom =
+        window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - BOTTOM_SLACK_PX;
+      if (atBottom && next) next = links[links.length - 1];
+      if (next === current) return;
+      current?.removeAttribute('aria-current');
+      next?.setAttribute('aria-current', 'location');
+      current = next;
+
+      // PC の右の列は目次が長いと中でスクロールするので、強調した項目が枠の外に出たら見える位置まで動かす。
+      // scrollIntoView はページ全体も動かしてしまうので使わない
+      if (!next || toc.scrollHeight <= toc.clientHeight) return;
+      const item = next.getBoundingClientRect();
+      const box = toc.getBoundingClientRect();
+      if (item.top < box.top) toc.scrollTop -= box.top - item.top + SCROLL_MARGIN_PX;
+      else if (item.bottom > box.bottom) toc.scrollTop += item.bottom - box.bottom + SCROLL_MARGIN_PX;
+    };
+
+    const schedule = () => {
+      if (scheduled) return;
+      scheduled = true;
+      requestAnimationFrame(update);
+    };
+    window.addEventListener('scroll', schedule, { passive: true });
+    window.addEventListener('resize', schedule);
+    update();
+  });
+</script>

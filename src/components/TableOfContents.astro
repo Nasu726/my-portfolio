@@ -128,8 +128,11 @@ const subLink =
 
 <script>
   // いま読んでいる見出しの項目に aria-current="location" を付ける（色は aria-[current=location] で付ける）。
-  // 見出しの上端が、固定ヘッダー（4rem）の少し下の線より上にあれば、その見出しを読んでいるとみなす
-  const ACTIVE_LINE_PX = 96;
+  // 見出しの上端が、画面の上から 3 分の 1 の線より上にあれば、その見出しを読んでいるとみなす。
+  // 画面の上端近くまで待つと、本文を読み始めてから色が付くまでが遅く感じるので、手前で切り替える。
+  // 低い画面でも固定ヘッダー（4rem）の少し下より上にはしない
+  const ACTIVE_LINE_RATIO = 1 / 3;
+  const MIN_ACTIVE_LINE_PX = 96;
   // ページの一番下まで来たとみなす余裕。短い最後の節は、見出しが線まで上がらないので
   const BOTTOM_SLACK_PX = 2;
   // 右の列の中で強調した項目を見える位置まで動かすとき、枠の端からあける幅
@@ -144,8 +147,9 @@ const subLink =
     const update = () => {
       scheduled = false;
       let next: HTMLAnchorElement | undefined;
+      const activeLine = Math.max(MIN_ACTIVE_LINE_PX, window.innerHeight * ACTIVE_LINE_RATIO);
       targets.forEach((target, i) => {
-        if (target && target.getBoundingClientRect().top <= ACTIVE_LINE_PX) next = links[i];
+        if (target && target.getBoundingClientRect().top <= activeLine) next = links[i];
       });
       const atBottom =
         window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - BOTTOM_SLACK_PX;

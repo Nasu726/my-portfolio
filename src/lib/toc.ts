@@ -25,3 +25,23 @@ export function groupTocHeadings(headings: TocHeading[]): TocGroup[] {
   }
   return groups;
 }
+
+export interface TocRow extends TocHeading {
+  /** 目次の上から数えた行の番号（0 から）。h2 も h3 も 1 行と数える */
+  row: number;
+}
+
+export interface TocRowGroup {
+  heading?: TocRow;
+  children: TocRow[];
+}
+
+/** まとまりの中の h2 と h3 に、目次の上から数えた行の番号を振る。スマホで上の何行かだけ出すときに使う */
+export function numberTocRows(groups: TocGroup[]): { groups: TocRowGroup[]; rowCount: number } {
+  let row = 0;
+  const numbered = groups.map(({ heading, children }) => ({
+    heading: heading && { ...heading, row: row++ },
+    children: children.map((c) => ({ ...c, row: row++ })),
+  }));
+  return { groups: numbered, rowCount: row };
+}

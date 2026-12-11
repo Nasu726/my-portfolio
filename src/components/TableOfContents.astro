@@ -1,9 +1,9 @@
 ---
 // 記事の目次。h2 ごとに、その下の h3 を左の線でまとめて並べる。置く場所ごとの枠の見た目は class で渡す。
-// - スマホ・タブレット（本文の上に置くとき）：項目が多い目次は閉じた状態で出し、押すと開く
-// - PC の全画面（右の列に置くとき）：いつも開いておき、いま読んでいる見出しを色で示す
+// - スマホ・タブレット（本文の上に置くとき）：項目が多い目次は上の何行かだけ出し、「もっと見る」で全部開く
+// - PC の全画面（右の列に置くとき）：いつも全部出し、いま読んでいる見出しを色で示す
 import type { MarkdownHeading } from 'astro';
-import { groupTocHeadings } from '../lib/toc';
+import { groupTocHeadings, numberTocRows } from '../lib/toc';
 
 interface Props {
   headings: MarkdownHeading[];
@@ -12,11 +12,15 @@ interface Props {
 
 const { headings, class: className } = Astro.props;
 
-// スマホ・タブレットで、項目がこの数以上ある目次は閉じた状態で出す
-const COLLAPSE_MIN_ITEMS = 6;
-const groups = groupTocHeadings(headings);
-const itemCount = groups.reduce((n, g) => n + (g.heading ? 1 : 0) + g.children.length, 0);
-const startOpen = itemCount < COLLAPSE_MIN_ITEMS;
+// スマホ・タブレットで、閉じた状態でも出しておく行の数（h2 も h3 も 1 行）
+const VISIBLE_ROWS = 5;
+// 行がこの数以上ある目次だけ、下を畳む。隠れる行が 1、2 行だけなら、畳まずに全部出したほうが早い
+const COLLAPSE_MIN_ROWS = VISIBLE_ROWS + 3;
+const { groups, rowCount } = numberTocRows(groupTocHeadings(headings));
+const collapsible = rowCount >= COLLAPSE_MIN_ROWS;
+const hiddenCount = rowCount - VISIBLE_ROWS;
+// 畳んだときに隠す行。data-toc-extra を付けた要素を、畳んでいるあいだ CSS で消す
+const extra = (row: number) => (collapsible && row >= VISIBLE_ROWS ? '' : undefined);
 
 // 長い見出しは省略せず折り返す。block にして、2行目も1行目の頭にそろえる。
 // 項目ごとに角丸の当たり判定と背景を持たせ、折り返した見出しどうしの境目が分かるようにする
@@ -30,91 +34,95 @@ const subLink =
 ---
 
 <nav class={className} aria-label="目次" data-toc>
-  <details class="toc-details" open={startOpen}>
-    <summary class="toc-summary flex items-center gap-2 font-bold text-gray-700 select-none">
-      <span>目次</span>
-      <span class="toc-count text-xs font-normal text-gray-500">{itemCount} 項目</span>
-    </summary>
-    <ol class="mt-3 divide-y divide-purple-100">
-      {groups.map(({ heading, children }) => (
-        <li class="py-2 first:pt-0 last:pb-0">
-          {heading && (
-            <a href={`#${heading.slug}`} data-toc-link={heading.slug} class={`${linkBase} font-semibold text-gray-800`}>
-              {heading.text}
-            </a>
-          )}
-          {children.length > 0 && (
-            <ol class:list={['ml-1 pl-1 border-l-2 border-purple-200 space-y-1', heading && 'mt-1']}>
-              {children.map(({ slug, text }) => (
-                <li>
-                  <a href={`#${slug}`} data-toc-link={slug} class={`${linkBase} ${subLink}`}>
-                    {text}
-                  </a>
-                </li>
-              ))}
-            </ol>
-          )}
-        </li>
-      ))}
-    </ol>
-  </details>
-  <script is:inline>
-    // PC の全画面（Tailwind の lg 以上）では右の列に置くので、いつも開いておく。
-    // 描画の前に実行して、閉じた目次が一瞬見えないようにする
-    (() => {
-      const details = document.currentScript.previousElementSibling;
-      const wide = matchMedia('(min-width: 64rem)');
-      const sync = () => {
-        if (wide.matches) details.open = true;
-      };
-      sync();
-      wide.addEventListener('change', sync);
-      details.querySelector('summary').addEventListener('click', (e) => {
-        if (wide.matches) e.preventDefault();
-      });
-    })();
-  </script>
+  <p class="font-bold text-gray-700">目次</p>
+  <ol id="toc-list" class="mt-3 divide-y divide-purple-100">
+    {groups.map(({ heading, children }) => (
+      <li class="py-2 first:pt-0 last:pb-0" data-toc-extra={extra(heading?.row ?? children[0]?.row ?? 0)}>
+        {heading && (
+          <a href={`#${heading.slug}`} data-toc-link={heading.slug} class={`${linkBase} font-semibold text-gray-800`}>
+            {heading.text}
+          </a>
+        )}
+        {children.length > 0 && (
+          <ol
+            class:list={['ml-1 pl-1 border-l-2 border-purple-200 space-y-1', heading && 'mt-1']}
+            data-toc-extra={extra(children[0].row)}
+          >
+            {children.map(({ slug, text, row }) => (
+              <li data-toc-extra={extra(row)}>
+                <a href={`#${slug}`} data-toc-link={slug} class={`${linkBase} ${subLink}`}>
+                  {text}
+                </a>
+              </li>
+            ))}
+          </ol>
+        )}
+      </li>
+    ))}
+  </ol>
+  {collapsible && (
+    <>
+      {/* JS が動くときだけ出す。JS が無ければ畳まず、目次は全部見えたまま */}
+      <button
+        type="button"
+        class="toc-toggle mt-2 flex w-full items-center justify-center gap-1.5 rounded-md py-2 text-xs font-medium text-purple-700 transition-colors hover:bg-purple-100 lg:hidden"
+        aria-controls="toc-list"
+        aria-expanded="true"
+        hidden
+      >
+        <span class="toc-more">もっと見る（残り {hiddenCount} 項目）</span>
+        <span class="toc-less">目次を折りたたむ</span>
+      </button>
+      <script is:inline>
+        // 描画の前に畳んでおき、全部出た目次が一瞬見えないようにする
+        (() => {
+          const button = document.currentScript.previousElementSibling;
+          const nav = button.closest('[data-toc]');
+          const setCollapsed = (collapsed) => {
+            nav.toggleAttribute('data-toc-collapsed', collapsed);
+            button.setAttribute('aria-expanded', String(!collapsed));
+          };
+          setCollapsed(true);
+          button.hidden = false;
+          button.addEventListener('click', () => {
+            const collapse = !nav.hasAttribute('data-toc-collapsed');
+            setCollapsed(collapse);
+            // 下まで読んでから畳むと目次が画面の上に消えるので、目次の頭が固定ヘッダー（4rem）の下に見える位置まで戻す
+            const top = nav.getBoundingClientRect().top - 80;
+            if (collapse && top < 0) window.scrollBy({ top });
+          });
+        })();
+      </script>
+    </>
+  )}
 </nav>
 
 <style>
-  /* 開閉の矢印。ブラウザ標準の ▶ を消し、右端に開閉で向きが変わる矢印を置く */
-  .toc-summary {
-    list-style: none;
-    cursor: pointer;
-    min-height: 1.75rem;
-  }
-  .toc-summary::-webkit-details-marker {
-    display: none;
-  }
-  .toc-summary::after {
-    content: '';
-    margin-left: auto;
-    margin-right: 0.25rem;
-    width: 0.45rem;
-    height: 0.45rem;
-    border-right: 2px solid var(--color-purple-500);
-    border-bottom: 2px solid var(--color-purple-500);
-    transform: rotate(45deg);
-    transition: transform 0.2s;
-  }
-  .toc-details:not([open]) > .toc-summary::after {
-    transform: rotate(-45deg);
-  }
-  .toc-summary:focus-visible {
-    outline: 2px solid var(--color-purple-400);
-    outline-offset: 2px;
-    border-radius: 0.25rem;
-  }
-
-  /* PC の全画面では開閉できないので、ただの見出しに見せる */
-  @media (min-width: 64rem) {
-    .toc-summary {
-      cursor: default;
-    }
-    .toc-summary::after,
-    .toc-count {
+  /* 畳むのはスマホ・タブレットだけ。PC の全画面ではボタンも出さず、いつも全部出す */
+  @media (max-width: 63.999rem) {
+    [data-toc-collapsed] [data-toc-extra] {
       display: none;
     }
+  }
+  [data-toc-collapsed] .toc-less,
+  [data-toc]:not([data-toc-collapsed]) .toc-more {
+    display: none;
+  }
+  /* 開閉の矢印。畳んでいるときは下向き、開いているときは上向き */
+  .toc-toggle::after {
+    content: '';
+    width: 0.4rem;
+    height: 0.4rem;
+    border-right: 2px solid currentColor;
+    border-bottom: 2px solid currentColor;
+    transform: translateY(1px) rotate(-135deg);
+  }
+  [data-toc-collapsed] .toc-toggle::after {
+    transform: translateY(-2px) rotate(45deg);
+  }
+  .toc-toggle:focus-visible {
+    outline: 2px solid var(--color-purple-400);
+    outline-offset: 2px;
   }
 </style>
 

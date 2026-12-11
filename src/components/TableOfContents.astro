@@ -23,6 +23,10 @@ const startOpen = itemCount < COLLAPSE_MIN_ITEMS;
 const linkBase =
   'block -mx-2 px-2 py-1 rounded-md leading-snug transition-colors hover:bg-purple-100 ' +
   'aria-[current=location]:bg-purple-100 aria-[current=location]:text-purple-800';
+// h3 は頭に小さな点を置き、折り返した2行目は点の右にそろえる。長い見出しが続いても、どこから次の項目か分かる
+const subLink =
+  'relative pl-4 text-[0.8125rem] text-gray-600 ' +
+  "before:absolute before:left-1.5 before:top-[0.85em] before:size-1 before:rounded-full before:bg-purple-300 before:content-['']";
 ---
 
 <nav class={className} aria-label="目次" data-toc>
@@ -40,10 +44,10 @@ const linkBase =
             </a>
           )}
           {children.length > 0 && (
-            <ol class:list={['ml-1 pl-2 border-l-2 border-purple-200 space-y-0.5', heading && 'mt-1']}>
+            <ol class:list={['ml-1 pl-1 border-l-2 border-purple-200 space-y-1', heading && 'mt-1']}>
               {children.map(({ slug, text }) => (
                 <li>
-                  <a href={`#${slug}`} data-toc-link={slug} class={`${linkBase} text-[0.8125rem] text-gray-600`}>
+                  <a href={`#${slug}`} data-toc-link={slug} class={`${linkBase} ${subLink}`}>
                     {text}
                   </a>
                 </li>

@@ -75,8 +75,9 @@ const showToc = tocHeadings.length >= MIN_TOC_HEADINGS;
       />
     )}
 
+    <!-- break-words: 「？？？…」や長い URL のように、折り返せる場所がない文字列も枠の中で折り返す -->
     <div
-      class="lg:col-start-1 prose prose-gray max-w-none
+      class="lg:col-start-1 prose prose-gray max-w-none break-words
         prose-headings:font-bold prose-headings:text-gray-800 prose-headings:scroll-mt-20
         prose-h2:text-2xl prose-h3:text-xl prose-hr:my-[33px]
         prose-p:text-gray-700 prose-p:leading-relaxed

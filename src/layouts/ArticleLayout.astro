@@ -34,7 +34,9 @@ const { Content, headings } = await render(entry);
 const minutes = readingTime(entry.body ?? '');
 // 見出しが1つだけなら目次は出さない
 const MIN_TOC_HEADINGS = 2;
-const tocHeadings = headings.filter((h) => h.depth >= 2 && h.depth <= 3);
+// 脚注があると自動で付く、画面には見えない見出し「Footnotes」は目次に入れない
+const FOOTNOTE_SLUG = 'footnote-label';
+const tocHeadings = headings.filter((h) => h.depth >= 2 && h.depth <= 3 && h.slug !== FOOTNOTE_SLUG);
 const showToc = tocHeadings.length >= MIN_TOC_HEADINGS;
 ---
 

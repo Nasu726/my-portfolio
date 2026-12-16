@@ -56,6 +56,17 @@ pre.has-copy-btn {
   text-decoration-line: underline;
 }
 
+/* 脚注の前に、本文の --- と同じ見た目の区切り線を出す（余白と色は ArticleLayout.astro の prose-hr と同じ）。
+   記事の最後に --- が書いてあるときは、線が二重にならないように出さない */
+.prose :not(hr) + .footnotes {
+  margin-top: 33px;
+  padding-top: 33px;
+  border-top: 1px solid var(--color-purple-100);
+}
+.prose .footnotes > ol {
+  margin-top: 0;
+}
+
 /* 本文中の折りたたみ（<details>）：横幅いっぱいの角丸の枠にして、押せる場所だと分かるようにする */
 .prose details {
   margin: 1.5em 0;

@@ -7,6 +7,7 @@ import rehypeKatex from 'rehype-katex';
 import { remarkEmbed } from './src/lib/embed.ts';
 import { remarkCallouts } from './src/lib/callout.ts';
 import { rehypeExternalLinks, rehypeImageCaptions } from './src/lib/articleHtml.ts';
+import { transformerCodeWrap } from './src/lib/codeBlock.ts';
 
 const site = 'https://nasu.uk';
 
@@ -28,5 +29,7 @@ export default defineConfig({
       remarkPlugins: [remarkMath, [remarkEmbed, { site }], remarkCallouts],
       rehypePlugins: [rehypeKatex, [rehypeExternalLinks, { site }], rehypeImageCaptions],
     }),
+    // ```text wrap のように wrap を付けたコードブロックは折り返す（src/lib/codeBlock.ts）
+    shikiConfig: { transformers: [transformerCodeWrap()] },
   },
 });

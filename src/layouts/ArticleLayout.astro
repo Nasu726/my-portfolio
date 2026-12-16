@@ -67,7 +67,6 @@ const showToc = tocHeadings.length >= MIN_TOC_HEADINGS;
       <slot name="links" />
     </header>
 
-    <!-- 目次。モバイル・タブレットでは本文の上、PC の全画面では右の列に置き、スクロールしても上に残す -->
     {showToc && (
       <TableOfContents
         headings={tocHeadings}
@@ -77,7 +76,6 @@ const showToc = tocHeadings.length >= MIN_TOC_HEADINGS;
       />
     )}
 
-    <!-- break-words: 「？？？…」や長い URL のように、折り返せる場所がない文字列も枠の中で折り返す -->
     <div
       class="lg:col-start-1 prose prose-gray max-w-none break-words
         prose-headings:font-bold prose-headings:text-gray-800

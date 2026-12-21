@@ -1,6 +1,6 @@
 // ブログ記事のカテゴリ。記事の frontmatter に `category: 技術` のように1つだけ書く（必須）。
 // 一覧のカードでは、左端の色のバーとカテゴリ名で区別する。
-export const CATEGORIES = ['技術', '制作', '言語', '趣味', 'エッセイ', '雑記'] as const;
+export const CATEGORIES = ['技術', '制作', '言語', '趣味', 'ゲーム', 'エッセイ', '雑記'] as const;
 
 export type Category = (typeof CATEGORIES)[number];
 
@@ -10,6 +10,8 @@ export const CATEGORY_STYLES: Record<Category, { bar: string; label: string }> =
   制作: { bar: 'bg-violet-500', label: 'bg-violet-50 text-violet-700' },
   言語: { bar: 'bg-rose-500', label: 'bg-rose-50 text-rose-700' },
   趣味: { bar: 'bg-amber-500', label: 'bg-amber-50 text-amber-700' },
+  // 遊ぶ・見るゲームの話。ゲームを作る話は「制作」
+  ゲーム: { bar: 'bg-slate-700', label: 'bg-slate-100 text-slate-700' },
   エッセイ: { bar: 'bg-teal-500', label: 'bg-teal-50 text-teal-700' },
   雑記: { bar: 'bg-green-500', label: 'bg-green-50 text-green-700' },
 };

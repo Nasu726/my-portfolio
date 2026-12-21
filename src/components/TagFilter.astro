@@ -1,52 +1,65 @@
 ---
-// 一覧ページのタグの絞り込み。ボタンを押すと、同じページの
-// [data-tag-filter-list] の直下にある [data-tags] の要素のうち、そのタグを持つものだけを表示する。
+// 一覧ページの絞り込み。ボタンを押すと、同じページの [data-filter-list] の直下の要素のうち、
+// data-category か data-tags が一致するものだけを表示する。選べるのは、カテゴリとタグを合わせて1つだけ。
+// タグは増え続けるので、カテゴリで絞り込めるページ（Blog）では折りたたんでおく。
+import { CATEGORIES, CATEGORY_STYLES, type Category } from '../lib/categories';
+import { countTags } from '../lib/tags';
+
 interface Props {
-  tags: string[];
+  items: { tags: string[]; category?: Category }[];
 }
 
-const { tags } = Astro.props;
-const ALL = '__all__';
+const { items } = Astro.props;
+const tags = countTags(items.map((item) => item.tags));
+const categories = CATEGORIES.map((name) => ({
+  name,
+  count: items.filter((item) => item.category === name).length,
+})).filter(({ count }) => count > 0);
+
+const buttonClass = `inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium transition-colors
+  bg-purple-100 text-purple-700 hover:bg-purple-200 aria-pressed:bg-purple-600 aria-pressed:text-white`;
 ---
 
-{tags.length > 0 && (
-  <div class="mb-6 flex flex-wrap gap-2 items-center">
-    <span class="text-sm text-gray-500">タグ:</span>
-    <button
-      class="tag-filter-btn px-3 py-1 rounded-full text-xs font-medium bg-purple-600 text-white transition-colors"
-      data-tag={ALL}
-    >
-      すべて
-    </button>
-    {tags.map((tag) => (
-      <button
-        class="tag-filter-btn px-2.5 py-1 rounded-full text-xs font-medium bg-purple-100 text-purple-700 hover:bg-purple-200 transition-colors"
-        data-tag={tag}
-      >
-        #{tag}
+<div class="fold mb-6 space-y-4">
+  <div class="flex flex-wrap gap-2">
+    <button data-filter aria-pressed="true" class={buttonClass}>すべて</button>
+    {categories.map(({ name, count }) => (
+      <button data-filter data-category={name} aria-pressed="false" class={buttonClass}>
+        <span aria-hidden="true" class={`size-2 rounded-full ${CATEGORY_STYLES[name].bar}`}></span>
+        {name}
+        <span class="opacity-70">{count}</span>
       </button>
     ))}
   </div>
-)}
+
+  {tags.length > 0 && (
+    <details open={categories.length === 0} class="my-0!">
+      <summary class="text-sm">タグで絞り込む（{tags.length}）</summary>
+      <div class="mt-4 flex flex-wrap gap-2">
+        {tags.map(([tag, count]) => (
+          <button data-filter data-tag={tag} aria-pressed="false" class={buttonClass}>
+            #{tag}
+            <span class="opacity-70">{count}</span>
+          </button>
+        ))}
+      </div>
+    </details>
+  )}
+</div>
 
 <script>
-  const ALL = '__all__';
-  const buttons = document.querySelectorAll<HTMLButtonElement>('.tag-filter-btn');
-  const items = document.querySelectorAll<HTMLElement>('[data-tag-filter-list] > [data-tags]');
+  const buttons = document.querySelectorAll<HTMLButtonElement>('[data-filter]');
+  const items = document.querySelectorAll<HTMLElement>('[data-filter-list] > *');
 
   buttons.forEach((btn) => {
     btn.addEventListener('click', () => {
-      const selected = btn.dataset.tag;
-      buttons.forEach((b) => {
-        const isActive = b.dataset.tag === selected;
-        b.classList.toggle('bg-purple-600', isActive);
-        b.classList.toggle('text-white', isActive);
-        b.classList.toggle('bg-purple-100', !isActive);
-        b.classList.toggle('text-purple-700', !isActive);
-      });
+      // 「すべて」のボタンは、どちらも持たない
+      const { category, tag } = btn.dataset;
+      buttons.forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
       items.forEach((item) => {
-        const tags = item.dataset.tags?.split(',') ?? [];
-        item.style.display = selected === ALL || (selected !== undefined && tags.includes(selected)) ? '' : 'none';
+        const matchesCategory = category === undefined || item.dataset.category === category;
+        const matchesTag = tag === undefined || (item.dataset.tags?.split(',') ?? []).includes(tag);
+        item.hidden = !(matchesCategory && matchesTag);
       });
     });
   });

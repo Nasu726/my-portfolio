@@ -11,3 +11,11 @@ export function tagToSlug(tag: string): string {
     .replace(/\+/g, '-plus')
     .replace(/[#?/%&]/g, '-');
 }
+
+/** 記事ごとのタグの一覧から、[タグ, 付いている記事の数] を多い順に返す。同じ数なら名前順 */
+export function countTags(tagLists: string[][]): [tag: string, count: number][] {
+  const tags = tagLists.flat();
+  return [...new Set(tags)]
+    .map((tag): [string, number] => [tag, tags.filter((t) => t === tag).length])
+    .sort(([a, countA], [b, countB]) => countB - countA || a.localeCompare(b, 'ja'));
+}

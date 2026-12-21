@@ -73,15 +73,16 @@ pre.code-wrap {
   margin-top: 0;
 }
 
-/* 本文中の折りたたみ（<details>）：横幅いっぱいの角丸の枠にして、押せる場所だと分かるようにする */
-.prose details {
+/* 折りたたみ（<details>）：横幅いっぱいの角丸の枠にして、押せる場所だと分かるようにする。
+   本文の外で使うときは、囲む要素に fold クラスを付ける */
+:is(.prose, .fold) details {
   margin: 1.5em 0;
   border: 1px solid var(--color-purple-200);
   border-radius: 0.75rem;
   background-color: #fff;
   overflow: hidden;
 }
-.prose summary {
+:is(.prose, .fold) summary {
   display: flex;
   align-items: center;
   gap: 0.6rem;
@@ -95,10 +96,10 @@ pre.code-wrap {
   transition: background-color 0.15s;
 }
 /* ブラウザ標準の ▶ を消し、開閉で向きが変わる矢印に置き換える */
-.prose summary::-webkit-details-marker {
+:is(.prose, .fold) summary::-webkit-details-marker {
   display: none;
 }
-.prose summary::before {
+:is(.prose, .fold) summary::before {
   content: '';
   flex-shrink: 0;
   width: 0.45rem;
@@ -108,25 +109,25 @@ pre.code-wrap {
   transform: rotate(-45deg);
   transition: transform 0.2s;
 }
-.prose details[open] > summary::before {
+:is(.prose, .fold) details[open] > summary::before {
   transform: rotate(45deg);
 }
-.prose summary:hover {
+:is(.prose, .fold) summary:hover {
   background-color: var(--color-purple-100);
 }
-.prose summary:focus-visible {
+:is(.prose, .fold) summary:focus-visible {
   outline: 2px solid var(--color-purple-400);
   outline-offset: -2px;
 }
-.prose details[open] > summary {
+:is(.prose, .fold) details[open] > summary {
   border-bottom: 1px solid var(--color-purple-200);
 }
 /* 開いた中身は枠の内側に余白をとる */
-.prose details > :not(summary) {
+:is(.prose, .fold) details > :not(summary) {
   margin-left: 1rem;
   margin-right: 1rem;
 }
-.prose details > :last-child:not(summary) {
+:is(.prose, .fold) details > :last-child:not(summary) {
   margin-bottom: 1rem;
 }
 

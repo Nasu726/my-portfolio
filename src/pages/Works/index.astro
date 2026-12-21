@@ -5,8 +5,7 @@ import TagFilter from '../../components/TagFilter.astro';
 import { getWorks, toCard } from '../../lib/content';
 import { WORKS_DESCRIPTION } from '../../lib/site';
 
-const allWorks = await getWorks();
-const allTags = [...new Set(allWorks.flatMap((w) => w.data.tags))].sort();
+const allWorks = (await getWorks()).map(toCard);
 ---
 
 <BaseLayout
@@ -19,12 +18,12 @@ const allTags = [...new Set(allWorks.flatMap((w) => w.data.tags))].sort();
     <span class="text-sm text-gray-400">{allWorks.length} 件</span>
   </div>
 
-  <TagFilter tags={allTags} />
+  <TagFilter items={allWorks} />
 
-  <div data-tag-filter-list class="grid gap-4 sm:grid-cols-2">
+  <div data-filter-list class="grid gap-4 sm:grid-cols-2">
     {allWorks.map((work) => (
-      <div data-tags={work.data.tags.join(',')}>
-        <PostCard {...toCard(work)} />
+      <div data-tags={work.tags.join(',')}>
+        <PostCard {...work} />
       </div>
     ))}
   </div>

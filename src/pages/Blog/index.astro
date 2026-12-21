@@ -6,7 +6,6 @@ import { getBlogCards } from '../../lib/content';
 import { BLOG_DESCRIPTION } from '../../lib/site';
 
 const allPosts = await getBlogCards();
-const allTags = [...new Set(allPosts.flatMap((p) => p.tags))].sort();
 ---
 
 <BaseLayout
@@ -19,11 +18,11 @@ const allTags = [...new Set(allPosts.flatMap((p) => p.tags))].sort();
     <span class="text-sm text-gray-400">{allPosts.length} 記事</span>
   </div>
 
-  <TagFilter tags={allTags} />
+  <TagFilter items={allPosts} />
 
-  <div data-tag-filter-list class="grid gap-4 sm:grid-cols-2">
+  <div data-filter-list class="grid gap-4 sm:grid-cols-2">
     {allPosts.map((post) => (
-      <div data-tags={post.tags.join(',')}>
+      <div data-category={post.category} data-tags={post.tags.join(',')}>
         <PostCard {...post} />
       </div>
     ))}

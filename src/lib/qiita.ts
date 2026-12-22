@@ -30,7 +30,9 @@ async function readStore(): Promise<UnifiedPost[]> {
 }
 
 /** ストア済みのQiita記事のうち、minYear年以降のものをブログカード形式で返す。
- *  ストアが空の場合のみ、Qiitaのプロフィールページへ飛べるカードを1件返す。 */
+ *  ストアが空の場合のみ、Qiitaのプロフィールページへ飛べるカードを1件返す。
+ *  タグは出さない。タグページはこのサイトの記事と作品のタグだけで作るので、
+ *  Qiita のタグを出すと /tags/ へのリンクが404になる。ストアにはタグを残しておく。 */
 export async function fetchQiitaPosts(minYear = 2026): Promise<UnifiedPost[]> {
   const stored = await readStore();
 
@@ -48,5 +50,7 @@ export async function fetchQiitaPosts(minYear = 2026): Promise<UnifiedPost[]> {
     ];
   }
 
-  return stored.filter((post) => post.pubDate.getFullYear() >= minYear);
+  return stored
+    .filter((post) => post.pubDate.getFullYear() >= minYear)
+    .map((post) => ({ ...post, tags: [] }));
 }

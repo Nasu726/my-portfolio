@@ -33,13 +33,17 @@ function toUnifiedPost(item) {
   };
 }
 
+// ファイルが無いのは初回だけ。それ以外の失敗（JSONが壊れているなど）はそのまま止める。
+// 空とみなして書き込むと、APIの1ページ目より古い、溜めてきた記事が消えるため
 async function readStore() {
+  let raw;
   try {
-    const raw = await readFile(STORE_PATH, 'utf-8');
-    return JSON.parse(raw);
-  } catch {
-    return [];
+    raw = await readFile(STORE_PATH, 'utf-8');
+  } catch (error) {
+    if (error.code === 'ENOENT') return [];
+    throw error;
   }
+  return JSON.parse(raw);
 }
 
 // 新旧の記事一覧をhrefでマージする。同じ記事は新しい内容で上書きし、

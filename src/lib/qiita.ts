@@ -19,6 +19,15 @@ export type UnifiedPost = {
   category?: Category;
 };
 
+// 日本時間は UTC+9
+const JST_OFFSET_MS = 9 * 60 * 60 * 1000;
+
+/** Qiita の投稿日時を、カードに出す日付に直す。カードの日付は UTC で表示する（format.ts）ので、
+ *  そのまま渡すと日本時間の朝9時より前の投稿が前日になる。UTC で読むと日本時間になるようにずらす */
+export function qiitaDate(createdAt: string): Date {
+  return new Date(new Date(createdAt).valueOf() + JST_OFFSET_MS);
+}
+
 type StoredPost = Omit<UnifiedPost, 'pubDate'> & { pubDate: string };
 
 // ファイルが無い・JSONが壊れている場合はそのまま例外を投げてビルドを止める。
@@ -26,7 +35,7 @@ type StoredPost = Omit<UnifiedPost, 'pubDate'> & { pubDate: string };
 async function readStore(): Promise<UnifiedPost[]> {
   const raw = await readFile(STORE_PATH, 'utf-8');
   const posts = JSON.parse(raw) as StoredPost[];
-  return posts.map((p) => ({ ...p, pubDate: new Date(p.pubDate) }));
+  return posts.map((p) => ({ ...p, pubDate: qiitaDate(p.pubDate) }));
 }
 
 /** ストア済みのQiita記事のうち、minYear年以降のものをブログカード形式で返す。
@@ -51,6 +60,6 @@ export async function fetchQiitaPosts(minYear = 2026): Promise<UnifiedPost[]> {
   }
 
   return stored
-    .filter((post) => post.pubDate.getFullYear() >= minYear)
+    .filter((post) => post.pubDate.getUTCFullYear() >= minYear)
     .map((post) => ({ ...post, tags: [] }));
 }

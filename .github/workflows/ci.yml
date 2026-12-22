@@ -5,6 +5,10 @@ on:
     branches: [main]
   pull_request:
 
+# 検査は読むだけなので、GITHUB_TOKEN に書き込みの権限を渡さない
+permissions:
+  contents: read
+
 jobs:
   check:
     runs-on: ubuntu-latest

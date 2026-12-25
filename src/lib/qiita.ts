@@ -28,6 +28,23 @@ export function qiitaDate(createdAt: string): Date {
   return new Date(new Date(createdAt).valueOf() + JST_OFFSET_MS);
 }
 
+/** Qiita の本文（Markdown）から、カードに出す説明文を作る */
+export function excerptFromMarkdown(body: string, length = 100): string {
+  const plain = body
+    .replace(/```[\s\S]*?```/g, '')
+    .replace(/`[^`]+`/g, '')
+    .replace(/!\[[^\]]*\]\([^)]*\)/g, '')
+    .replace(/\[([^\]]*)\]\([^)]*\)/g, '$1')
+    // Qiita の囲み記法（:::note warn ～ :::）は、囲みの行だけ消して中身は残す
+    .replace(/^:::.*$/gm, '')
+    // 見出し・箇条書き・引用・区切り線の記号。語の中のハイフン（Burrows-Wheeler など）は残す
+    .replace(/^[\s#>-]+/gm, '')
+    .replace(/[*_~]/g, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+  return plain.length > length ? `${plain.slice(0, length)}…` : plain;
+}
+
 type StoredPost = Omit<UnifiedPost, 'pubDate'> & { pubDate: string };
 
 // ファイルが無い・JSONが壊れている場合はそのまま例外を投げてビルドを止める。

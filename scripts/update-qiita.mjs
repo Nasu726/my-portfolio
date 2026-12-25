@@ -4,22 +4,10 @@
 //   npm run qiita:update
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
 import path from 'node:path';
+import { excerptFromMarkdown } from '../src/lib/qiita.ts';
 
 const STORE_PATH = path.join(process.cwd(), 'src/data/qiita-posts.json');
 const QIITA_USER = 'nasu726';
-
-function excerptFromMarkdown(body, length = 100) {
-  const plain = body
-    .replace(/```[\s\S]*?```/g, '')
-    .replace(/`[^`]+`/g, '')
-    .replace(/!\[[^\]]*\]\([^)]*\)/g, '')
-    .replace(/\[([^\]]*)\]\([^)]*\)/g, '$1')
-    .replace(/^#+\s*/gm, '')
-    .replace(/[*_>~-]/g, '')
-    .replace(/\s+/g, ' ')
-    .trim();
-  return plain.length > length ? `${plain.slice(0, length)}…` : plain;
-}
 
 function toUnifiedPost(item) {
   return {
